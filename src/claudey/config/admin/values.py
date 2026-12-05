@@ -3,6 +3,7 @@
 import os
 from typing import Any
 
+from claudey.config.env_files import explicit_env_path, repo_env_path
 from claudey.config.paths import managed_env_path
 
 from .manifest import (
@@ -15,9 +16,7 @@ from .manifest import (
 from .sources import (
     configured_env_files,
     dotenv_values_from_file,
-    explicit_env_path,
     is_locked_source,
-    repo_env_path,
     template_values,
 )
 from .status import provider_config_status

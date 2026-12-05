@@ -12,6 +12,7 @@ from claudey.core.gateway_model_ids import (
     GATEWAY_MODEL_ID_PREFIX,
     NO_THINKING_GATEWAY_MODEL_ID_PREFIX,
 )
+from claudey.core.payload_fields import string_or_none
 
 SUPPORTED_REASONING_LEVELS = [
     {"effort": "low", "description": "Fast responses with lighter reasoning"},
@@ -98,12 +99,12 @@ def _catalog_candidates(
     for item in data:
         if not isinstance(item, Mapping):
             continue
-        model_id = _string_value(item.get("id"))
+        model_id = string_or_none(item.get("id"))
         if model_id is None:
             continue
         candidate = _candidate_from_model_id(
             model_id,
-            display_name=_string_value(item.get("display_name")) or model_id,
+            display_name=string_or_none(item.get("display_name")) or model_id,
         )
         if candidate is not None:
             candidates.append(candidate)
@@ -186,7 +187,3 @@ def _codex_catalog_entry(
 def _is_provider_model_ref(value: str) -> bool:
     provider_id, separator, provider_model = value.partition("/")
     return bool(separator and provider_model and provider_id in SUPPORTED_PROVIDER_IDS)
-
-
-def _string_value(value: Any) -> str | None:
-    return value if isinstance(value, str) else None

@@ -3,19 +3,19 @@
 Combos are named, admin-managed **fallback chains** (OmniRoute's persisted-combo
 shape): an ordered list of traversable provider/model references tried in turn by
 the failover executor. They are routing metadata only — **no secrets are stored** —
-so unlike :mod:`custom_providers` there is no masking payload. The store mirrors
-that module's proven atomic-JSON idiom (tmp file + ``os.replace``, in-process
-cache, env-overridable path) so the Admin UI and routing share one authoritative
-view, and so tests can redirect the store per-test.
+so unlike :mod:`custom_providers` there is no masking payload. Like that module,
+the store persists through :mod:`json_records` (tmp file + ``os.replace``) and
+keeps an in-process cache with an env-overridable path, so the Admin UI and
+routing share one authoritative view and tests can redirect the store per-test.
 """
 
-import json
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from claudey.config.custom_providers import slug_for_display_name
+from claudey.config.json_records import read_json_records, write_json_records
 from claudey.config.paths import config_dir_path
 
 COMBOS_FILENAME = "combos.json"
@@ -123,33 +123,6 @@ def resolved_nodes(record: ComboRecord) -> tuple[ComboNode, ...]:
     )
 
 
-def _read_records(path: Path) -> list[dict[str, Any]]:
-    """Read raw JSON rows, tolerating a missing or corrupt store."""
-    if not path.is_file():
-        return []
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except OSError, ValueError:
-        return []
-    if isinstance(payload, list):
-        return [entry for entry in payload if isinstance(entry, dict)]
-    return []
-
-
-def _write_records(path: Path, records: list[dict[str, Any]]) -> None:
-    """Atomically persist JSON rows (tmp file + os.replace)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(path.suffix + ".tmp")
-    try:
-        temp_path.write_text(
-            json.dumps(records, indent=2) + "\n",
-            encoding="utf-8",
-        )
-        os.replace(temp_path, path)
-    finally:
-        temp_path.unlink(missing_ok=True)
-
-
 class ComboStore:
     """In-process registry backed by the atomic JSON file.
 
@@ -175,7 +148,7 @@ class ComboStore:
         path = self._resolved_path()
         if self._records is None or path != self._active_path:
             self._active_path = path
-            self._records = _parse_records(_read_records(path))
+            self._records = _parse_records(read_json_records(path))
         return self._records
 
     def all_records(self) -> list[ComboRecord]:
@@ -202,7 +175,7 @@ class ComboStore:
             existing for existing in records if existing.combo_id != record.combo_id
         ] + [record]
         self._records = updated
-        _write_records(self._resolved_path(), _dump_records(updated))
+        write_json_records(self._resolved_path(), _dump_records(updated))
         return list(updated)
 
     def remove(self, combo_id: str) -> bool:
@@ -212,7 +185,7 @@ class ComboStore:
         if len(kept) == len(records):
             return False
         self._records = kept
-        _write_records(self._resolved_path(), _dump_records(kept))
+        write_json_records(self._resolved_path(), _dump_records(kept))
         return True
 
 

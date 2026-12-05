@@ -1,21 +1,12 @@
 """Admin config source loading and source precedence."""
 
-import os
 from io import StringIO
 from pathlib import Path
 from typing import Literal
 
 from dotenv import dotenv_values
 
-from claudey.config.env_files import (
-    explicit_env_path as configured_explicit_env_path,
-)
-from claudey.config.env_files import (
-    repo_env_path as configured_repo_env_path,
-)
-from claudey.config.env_files import (
-    settings_env_files,
-)
+from claudey.config.env_files import settings_env_files
 from claudey.config.env_template import load_env_template_or_empty
 
 from .manifest import FIELDS
@@ -28,18 +19,6 @@ SourceType = Literal[
     "explicit_env_file",
     "process",
 ]
-
-
-def repo_env_path() -> Path:
-    """Return the repo-local env path."""
-
-    return configured_repo_env_path()
-
-
-def explicit_env_path() -> Path | None:
-    """Return the explicit CLAUDEY_ENV_FILE path, when configured."""
-
-    return configured_explicit_env_path(os.environ)
 
 
 def configured_env_files() -> tuple[tuple[SourceType, Path], ...]:

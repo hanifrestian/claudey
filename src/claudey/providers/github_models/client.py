@@ -1,12 +1,13 @@
 """GitHub Models provider using OpenAI-compatible chat completions."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any
 
 import httpx
 
 from claudey.core.anthropic import ReasoningReplayMode
 from claudey.core.model_metadata import ProviderModelInfo
+from claudey.core.payload_fields import is_sequence
 from claudey.providers.admission import ProviderAdmissionController
 from claudey.providers.base import ProviderConfig
 from claudey.providers.http import maybe_await_aclose
@@ -109,7 +110,7 @@ def _github_models_api_headers(api_key: str) -> dict[str, str]:
 
 def _extract_supported_github_model_ids(payload: Any) -> frozenset[str]:
     """Extract stream/tool-capable model ids from GitHub's catalog array."""
-    if not _is_sequence(payload):
+    if not is_sequence(payload):
         raise ModelListResponseError(
             "GITHUB_MODELS model-list response is malformed: expected top-level array"
         )
@@ -134,13 +135,7 @@ def _extract_supported_github_model_ids(payload: Any) -> frozenset[str]:
 
 
 def _supports_streaming_tools(capabilities: Any) -> bool:
-    if not _is_sequence(capabilities):
+    if not is_sequence(capabilities):
         return False
     capability_names = {item for item in capabilities if isinstance(item, str)}
     return capability_names >= _REQUIRED_MODEL_CAPABILITIES
-
-
-def _is_sequence(value: Any) -> bool:
-    return isinstance(value, Sequence) and not isinstance(
-        value, str | bytes | bytearray
-    )

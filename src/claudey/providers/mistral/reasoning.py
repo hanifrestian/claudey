@@ -1,13 +1,14 @@
 """Mistral La Plateforme reasoning compatibility helpers."""
 
 import json
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Mapping
 from copy import deepcopy
 from types import SimpleNamespace
 from typing import Any
 
 import openai
 
+from claudey.core.payload_fields import is_sequence, payload_field
 from claudey.core.reasoning import ReasoningControl, ReasoningPolicy
 from claudey.providers.http import maybe_await_aclose
 
@@ -148,7 +149,7 @@ def _normalize_mistral_delta(delta: Any) -> Any:
     if delta is None:
         return delta
 
-    content = _field(delta, "content")
+    content = payload_field(delta, "content")
     text, reasoning, changed = _split_mistral_content(content)
     native_reasoning = _extract_native_reasoning(delta)
     if native_reasoning:
@@ -157,7 +158,7 @@ def _normalize_mistral_delta(delta: Any) -> Any:
             text = content
         changed = True
 
-    existing_reasoning = _field(delta, "reasoning_content")
+    existing_reasoning = payload_field(delta, "reasoning_content")
     if isinstance(existing_reasoning, str) and existing_reasoning:
         reasoning = "\n".join(part for part in (existing_reasoning, reasoning) if part)
 
@@ -167,7 +168,7 @@ def _normalize_mistral_delta(delta: Any) -> Any:
     return SimpleNamespace(
         content=text,
         reasoning_content=reasoning or None,
-        tool_calls=_field(delta, "tool_calls"),
+        tool_calls=payload_field(delta, "tool_calls"),
     )
 
 
@@ -180,7 +181,7 @@ def _content_with_prepended_thinking(
 
 
 def _strip_mistral_thinking_content(content: Any) -> tuple[Any, bool]:
-    if not _is_sequence(content):
+    if not is_sequence(content):
         return content, False
 
     text_parts: list[str] = []
@@ -209,7 +210,7 @@ def _strip_mistral_thinking_content(content: Any) -> tuple[Any, bool]:
 def _content_to_mistral_text_chunks(content: Any) -> list[dict[str, Any]]:
     if isinstance(content, str):
         return [_text_chunk(content)] if content else []
-    if not _is_sequence(content):
+    if not is_sequence(content):
         text = _clean_text(content)
         return [_text_chunk(text)] if text else []
 
@@ -225,7 +226,7 @@ def _content_to_mistral_text_chunks(content: Any) -> list[dict[str, Any]]:
 
 
 def _split_mistral_content(content: Any) -> tuple[str | None, str | None, bool]:
-    if not _is_sequence(content):
+    if not is_sequence(content):
         return None, None, False
 
     text_parts: list[str] = []
@@ -250,7 +251,7 @@ def _split_mistral_content(content: Any) -> tuple[str | None, str | None, bool]:
 
 def _extract_native_reasoning(delta: Any) -> str | None:
     for name in ("thinking", "reasoning"):
-        value = _field(delta, name)
+        value = payload_field(delta, name)
         text = _chunk_reasoning(value)
         if text:
             return text
@@ -270,7 +271,7 @@ def _contains_reasoning_rejection(value: Any) -> bool:
             if _contains_reasoning_rejection(item):
                 return True
         return False
-    if _is_sequence(value):
+    if is_sequence(value):
         if _is_reasoning_field_path(value):
             return True
         return any(_contains_reasoning_rejection(item) for item in value)
@@ -280,7 +281,7 @@ def _contains_reasoning_rejection(value: Any) -> bool:
 
 
 def _is_reasoning_field_path(value: Any) -> bool:
-    if not _is_sequence(value):
+    if not is_sequence(value):
         return False
     parts = [str(part).lower() for part in value]
     if any(part in _REASONING_FIELD_NAMES for part in parts):
@@ -352,7 +353,7 @@ def _text_chunk(text: str) -> dict[str, str]:
 def _chunk_reasoning(chunk: Any) -> str | None:
     if isinstance(chunk, str):
         return chunk or None
-    thinking = _field(chunk, "thinking")
+    thinking = payload_field(chunk, "thinking")
     if thinking is not None:
         text = _chunk_text(thinking)
         if text:
@@ -364,19 +365,19 @@ def _chunk_reasoning(chunk: Any) -> str | None:
 def _chunk_text(chunk: Any) -> str:
     if isinstance(chunk, str):
         return chunk
-    if _is_sequence(chunk):
+    if is_sequence(chunk):
         return "".join(_chunk_text(part) for part in chunk)
-    text = _field(chunk, "text")
+    text = payload_field(chunk, "text")
     if isinstance(text, str):
         return text
-    content = _field(chunk, "content")
+    content = payload_field(chunk, "content")
     if isinstance(content, str):
         return content
     return ""
 
 
 def _chunk_type(chunk: Any) -> str | None:
-    value = _field(chunk, "type")
+    value = payload_field(chunk, "type")
     if isinstance(value, str):
         return value
     return None
@@ -390,15 +391,3 @@ def _clean_text(value: Any) -> str | None:
     if isinstance(value, str):
         return value if value else None
     return None
-
-
-def _field(item: Any, name: str) -> Any:
-    if isinstance(item, Mapping):
-        return item.get(name)
-    return getattr(item, name, None)
-
-
-def _is_sequence(value: Any) -> bool:
-    return isinstance(value, Sequence) and not isinstance(
-        value, str | bytes | bytearray
-    )

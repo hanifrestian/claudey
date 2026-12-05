@@ -1,8 +1,9 @@
 """Vertex publisher-model response parsing."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any
 
+from claudey.core.payload_fields import is_sequence
 from claudey.providers.model_listing import ModelListResponseError
 
 
@@ -11,7 +12,7 @@ def extract_vertex_model_page(payload: Any) -> tuple[frozenset[str], str | None]
     if not isinstance(payload, Mapping):
         raise _malformed("expected an object")
     models = payload.get("publisherModels")
-    if not _is_sequence(models):
+    if not is_sequence(models):
         raise _malformed("expected top-level publisherModels array")
 
     model_ids: set[str] = set()
@@ -40,12 +41,6 @@ def _openai_model_id(resource_name: str) -> str:
     ):
         raise _malformed("expected publisher model resource names")
     return f"{parts[1]}/{parts[3]}"
-
-
-def _is_sequence(value: Any) -> bool:
-    return isinstance(value, Sequence) and not isinstance(
-        value, str | bytes | bytearray
-    )
 
 
 def _malformed(reason: str) -> ModelListResponseError:

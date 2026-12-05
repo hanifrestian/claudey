@@ -1,5 +1,7 @@
 "use client";
 
+// Adapted from Tremor's BarList (Apache-2.0); see THIRD_PARTY_NOTICES.md.
+
 import * as React from "react";
 
 import { cn } from "@/lib/utils";

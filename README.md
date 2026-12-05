@@ -543,6 +543,8 @@ Windows PowerShell:
 
 Claudey started as a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar, taken in August 2026 while it was MIT licensed. His proxy core, protocol translation and the Claude Code, Codex and Pi launchers are the foundation everything here runs on. Claudey adds fallback chains and combos, custom providers, a rebuilt Admin UI and more providers.
 
+The fallback chains, combos and provider health checks follow the design of [OmniRoute](https://github.com/cheaper-inference/OmniRoute) by Diego Souza, and Claudey's encrypted key format is ported from it. The Admin UI builds on [shadcn/ui](https://github.com/shadcn-ui/ui), a bar list adapted from [Tremor](https://github.com/tremorlabs/tremor) and provider logos from [LobeHub](https://github.com/lobehub/lobe-icons). Their licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
 ## License
 
 MIT License. See [LICENSE](LICENSE) for details. The original free-claude-code copyright notice is kept in that file.

@@ -1090,7 +1090,7 @@ becomes the local-only `claudey-no-auth` sentinel so clients cross their login g
 while Claudey continues to run without API authentication.
 
 [cli/claude_env.py](src/claudey/cli/claude_env.py) owns the canonical
-Claude Code proxy environment used by every claudey-launched Claude process. It
+Claude Code environment used by every Claude process that claudey launches. It
 strips inherited `ANTHROPIC_*` variables, sets `ANTHROPIC_BASE_URL`, enables
 gateway model discovery, configures the auto-compact window, disables
 nonessential Anthropic traffic, and always sets `ANTHROPIC_AUTH_TOKEN`. Blank

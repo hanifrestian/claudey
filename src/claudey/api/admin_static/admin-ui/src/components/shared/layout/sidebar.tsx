@@ -1,13 +1,6 @@
 import * as React from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import {
-  BarChart3,
-  Boxes,
-  MessageSquareText,
-  PanelLeftClose,
-  PanelLeftOpen,
-  SlidersHorizontal,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useReducedMotion, useStoredFlag } from "@/hooks/use-reduced-motion";
@@ -60,22 +53,15 @@ export interface SidebarItem {
   icon: React.ReactNode;
 }
 
-const DEFAULT_ITEMS: SidebarItem[] = [
-  { id: "usage", label: "Usage", icon: <BarChart3 size={18} strokeWidth={2} /> },
-  { id: "providers", label: "Providers", icon: <Boxes size={18} strokeWidth={2} /> },
-  { id: "model_config", label: "Model Config", icon: <SlidersHorizontal size={18} strokeWidth={2} /> },
-  { id: "messaging", label: "Messaging", icon: <MessageSquareText size={18} strokeWidth={2} /> },
-];
-
 interface SidebarProps {
-  items?: SidebarItem[];
+  items: SidebarItem[];
   activeId?: string;
   onNavigate: (id: string) => void;
   /** optional footer widget — e.g. the sidebar budget (kept as a slot) */
   footer?: React.ReactNode;
 }
 
-export function Sidebar({ items = DEFAULT_ITEMS, activeId, onNavigate, footer }: SidebarProps) {
+export function Sidebar({ items, activeId, onNavigate, footer }: SidebarProps) {
   const reducedMotion = useReducedMotion();
   const [collapsed, setCollapsed] = useStoredFlag("claudey.sidebar.collapsed", false);
   const sidebarRef = useRef<HTMLElement | null>(null);

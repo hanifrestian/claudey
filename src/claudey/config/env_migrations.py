@@ -12,15 +12,6 @@ LEGACY_HUGGINGFACE_TOKEN_ENV = "HF_TOKEN"
 
 HUGGINGFACE_API_KEY_ENV = "HUGGINGFACE_API_KEY"
 
-# Claudey rebrand key renames: owned dotenv files are migrated to the CLAUDEY_*
-# canonical env var names.
-CLAUDEY_ENV_FILE = "CLAUDEY_ENV_FILE"
-CLAUDEY_SMOKE_TARGETS = "CLAUDEY_SMOKE_TARGETS"
-
-# Legacy HANS_* spellings from before the claudey rename.
-HANS_ENV_FILE = "HANS_ENV_FILE"
-HANS_SMOKE_TARGETS = "HANS_SMOKE_TARGETS"
-
 _DOTENV_ASSIGNMENT_RE = re.compile(
     r"^(?P<prefix>\s*(?:export\s+)?)(?P<key>[A-Za-z_][A-Za-z0-9_]*)(?P<suffix>\s*(?:=|$))"
 )
@@ -63,15 +54,9 @@ REASONING_MIGRATIONS = (
     ),
 )
 
-LEGACY_HANS_MIGRATIONS = (
-    EnvKeyMigration(HANS_ENV_FILE, CLAUDEY_ENV_FILE),
-    EnvKeyMigration(HANS_SMOKE_TARGETS, CLAUDEY_SMOKE_TARGETS),
-)
-
 ENV_MIGRATIONS = (
     HUGGINGFACE_TOKEN_MIGRATION,
     *REASONING_MIGRATIONS,
-    *LEGACY_HANS_MIGRATIONS,
 )
 
 

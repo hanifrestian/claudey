@@ -730,40 +730,11 @@ def test_smoke_config_returns_openrouter_free_cli_provider_models(monkeypatch) -
     assert models[0].source == "openrouter_free_cli_default"
 
 
-def test_smoke_env_falls_back_to_legacy_hans_and_fcc() -> None:
-    """CLAUDEY_* is canonical but HANS_* and FCC_* spellings still resolve."""
+def test_smoke_env_reads_only_the_claudey_key() -> None:
     from smoke.lib.config import _env_value
 
-    key = "CLAUDEY_SMOKE_MODEL_PECUT"
+    key = "CLAUDEY_SMOKE_MODEL_ZAI"
 
-    assert (
-        _env_value({"CLAUDEY_SMOKE_MODEL_PECUT": "claudey/model"}, key)
-        == "claudey/model"
-    )
-    assert _env_value({"HANS_SMOKE_MODEL_PECUT": "hans/model"}, key) == "hans/model"
-    assert _env_value({"FCC_SMOKE_MODEL_PECUT": "fcc/model"}, key) == "fcc/model"
-
-    # Canonical wins over both legacy spellings.
-    assert (
-        _env_value(
-            {
-                "CLAUDEY_SMOKE_MODEL_PECUT": "claudey/model",
-                "HANS_SMOKE_MODEL_PECUT": "hans/model",
-                "FCC_SMOKE_MODEL_PECUT": "fcc/model",
-            },
-            key,
-        )
-        == "claudey/model"
-    )
-
-    # HANS_ wins over FCC_ when CLAUDEY_ is absent.
-    assert (
-        _env_value(
-            {
-                "HANS_SMOKE_MODEL_PECUT": "hans/model",
-                "FCC_SMOKE_MODEL_PECUT": "fcc/model",
-            },
-            key,
-        )
-        == "hans/model"
-    )
+    assert _env_value({key: "claudey/model"}, key) == "claudey/model"
+    assert _env_value({"HANS_SMOKE_MODEL_ZAI": "hans/model"}, key) is None
+    assert _env_value({"FCC_SMOKE_MODEL_ZAI": "fcc/model"}, key) is None

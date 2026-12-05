@@ -247,19 +247,18 @@ def test_admin_ui_entry_is_served(monkeypatch, tmp_path):
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_admin_ui_legacy_path_redirects(monkeypatch, tmp_path):
+def test_admin_ui_legacy_path_is_gone(monkeypatch, tmp_path):
     _set_home(monkeypatch, tmp_path)
     response = _local_client(create_test_app()).get("/admin/ui", follow_redirects=False)
 
-    assert response.status_code == 308
-    assert response.headers["location"] == "/admin"
+    assert response.status_code == 404
 
 
 def test_admin_ui_is_loopback_only(monkeypatch, tmp_path):
     _set_home(monkeypatch, tmp_path)
     remote_client = TestClient(create_test_app(), client=("203.0.113.10", 50000))
 
-    assert remote_client.get("/admin/ui").status_code == 403
+    assert remote_client.get("/admin").status_code == 403
 
 
 def test_admin_ui_assets_are_served(monkeypatch, tmp_path):

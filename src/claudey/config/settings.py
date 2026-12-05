@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Any
 
-from pydantic import AliasChoices, Field, field_validator, model_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from .constants import HTTP_CONNECT_TIMEOUT_DEFAULT, NIM_WHISPER_DEVICE
@@ -360,9 +360,7 @@ class Settings(BaseSettings):
     port: int = 8090
     open_admin_browser: bool = Field(
         default=True,
-        validation_alias=AliasChoices(
-            "CLAUDEY_OPEN_BROWSER", "HANS_OPEN_BROWSER", "FCC_OPEN_BROWSER"
-        ),
+        validation_alias="CLAUDEY_OPEN_BROWSER",
     )
     # Optional proxy bearer token protecting public API endpoints.
     # Set via env `ANTHROPIC_AUTH_TOKEN`. When empty, no auth is required.

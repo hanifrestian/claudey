@@ -3,7 +3,6 @@ param(
     [switch] $VoiceLocal,
     [switch] $VoiceAll,
     [string] $TorchBackend = "",
-    [switch] $LegacyFcc,
     [switch] $DryRun,
     [switch] $Help,
     [Parameter(ValueFromRemainingArguments = $true)]
@@ -49,7 +48,6 @@ Options:
   -VoiceLocal            Install local Whisper voice transcription support.
   -VoiceAll              Install all voice transcription backends.
   -TorchBackend VALUE    Use a uv PyTorch backend, such as cu130. Requires local voice.
-  -LegacyFcc             Install fcc-* deprecation shims that print a notice and exit 2.
   -DryRun                Print commands without running them.
   -Help                  Show this help text.
 "@
@@ -752,30 +750,6 @@ function Install-ClaudeyDesktopShortcuts {
     }
 }
 
-function Install-LegacyFccShims {
-    $legacyCommands = @(
-        @{ Legacy = "fcc-server"; Claudey = "claudey-server" },
-        @{ Legacy = "fcc-claude"; Claudey = "claudey-claude" },
-        @{ Legacy = "fcc-codex"; Claudey = "claudey-codex" },
-        @{ Legacy = "fcc-pi"; Claudey = "claudey-pi" },
-        @{ Legacy = "fcc-desktop"; Claudey = "claudey-desktop" }
-    )
-    foreach ($entry in $legacyCommands) {
-        $shimPath = Join-Path $script:UvToolBin "$($entry.Legacy).cmd"
-        Write-Host "+ write legacy shim $shimPath -> $($entry.Claudey)"
-        if ($DryRun) {
-            continue
-        }
-        $lines = @(
-            "@echo off"
-            "echo $($entry.Legacy) is deprecated: use $($entry.Claudey) 1>&2"
-            "exit /b 2"
-        )
-        Set-Content -LiteralPath $shimPath -Value $lines -Encoding ascii
-    }
-    Write-Host "Legacy fcc-* shims installed: each prints a deprecation notice and exits 2."
-}
-
 if ($Help) {
     Show-Usage
     return
@@ -810,11 +784,6 @@ Install-Claudey
 
 Write-Step "Configuring PATH and verifying Claudey"
 Configure-AndConfirmClaudey
-
-if ($LegacyFcc) {
-    Write-Step "Installing legacy fcc-* deprecation shims"
-    Install-LegacyFccShims
-}
 
 Write-Host ""
 if ($DryRun) {

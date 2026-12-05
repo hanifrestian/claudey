@@ -153,3 +153,7 @@
     transition-duration: 0.01ms !important;
   }
 }
+/* Single-colour provider logos render black through <img>; flip them on dark. */
+.dark .provider-logo-mono {
+  filter: invert(1);
+}

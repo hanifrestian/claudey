@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/shadcn/button";
 import { Badge } from "@/components/ui/shadcn/badge";
 import { testProvider, deleteCustomProvider } from "@/api/client";
 import type { ProviderStatus, ConfigField } from "@/api/types";
+import { cn } from "@/lib/utils";
+import { MONO_LOGO_IDS } from "./mono-logos";
 
 interface ProviderRowProps {
   provider: ProviderStatus;
@@ -113,7 +115,10 @@ export function ProviderCard({ provider, primaryField, onConfigure, onChanged }:
         width={28}
         height={28}
         loading="lazy"
-        className="size-7 shrink-0 rounded-md"
+        className={cn(
+          "size-7 shrink-0 rounded-md",
+          MONO_LOGO_IDS.has(provider.provider_id) && "provider-logo-mono",
+        )}
         onError={(e) => {
           const img = e.currentTarget;
           img.onerror = null;

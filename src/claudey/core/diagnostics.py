@@ -6,6 +6,8 @@ import traceback
 from dataclasses import dataclass
 from typing import Any
 
+from loguru import logger
+
 from .failures import ExecutionFailure
 
 ERROR_DETAIL_DISPLAY_CAP_BYTES = 16_384
@@ -197,11 +199,14 @@ def _body_from_response(exc: Exception) -> Any:
         return None
     try:
         return response.json()
-    except Exception:
-        pass
+    except Exception as exc:
+        logger.debug(
+            "Upstream error body is not JSON ({}); using text", type(exc).__name__
+        )
     try:
         return response.text
-    except Exception:
+    except Exception as exc:
+        logger.debug("Upstream error body is unreadable: {}", type(exc).__name__)
         return None
 
 

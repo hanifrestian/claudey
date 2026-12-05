@@ -100,7 +100,7 @@ async def _delete_message_ids(
     def _as_int(s: str) -> int | None:
         try:
             return int(str(s))
-        except Exception:
+        except ValueError:
             return None
 
     numeric: list[tuple[int, str]] = []

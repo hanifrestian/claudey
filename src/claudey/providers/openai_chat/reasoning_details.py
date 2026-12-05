@@ -9,6 +9,7 @@ from claudey.core.anthropic import (
 )
 from claudey.core.anthropic.models import MessagesRequest
 from claudey.core.anthropic.streaming import AnthropicStreamLedger
+from claudey.core.payload_fields import is_sequence, payload_field
 from claudey.core.reasoning import ReasoningPolicy
 
 
@@ -89,35 +90,35 @@ class StructuredReasoningStream:
 
 
 def _reasoning_details(delta: Any) -> Sequence[Any]:
-    details = _field(delta, "reasoning_details")
+    details = payload_field(delta, "reasoning_details")
     if details is None:
-        extra = _field(delta, "model_extra")
+        extra = payload_field(delta, "model_extra")
         if isinstance(extra, Mapping):
             details = extra.get("reasoning_details")
-    return details if _is_sequence(details) else ()
+    return details if is_sequence(details) else ()
 
 
 def _assistant_reasoning_details(messages: Any) -> list[list[dict[str, Any]]]:
-    if not _is_sequence(messages):
+    if not is_sequence(messages):
         return []
     result: list[list[dict[str, Any]]] = []
     for message in messages:
-        if _field(message, "role") != "assistant":
+        if payload_field(message, "role") != "assistant":
             continue
-        details = _redacted_reasoning_details(_field(message, "content"))
+        details = _redacted_reasoning_details(payload_field(message, "content"))
         if details:
             result.append(details)
     return result
 
 
 def _redacted_reasoning_details(content: Any) -> list[dict[str, Any]]:
-    if not _is_sequence(content):
+    if not is_sequence(content):
         return []
     details: list[dict[str, Any]] = []
     for block in content:
-        if _field(block, "type") != "redacted_thinking":
+        if payload_field(block, "type") != "redacted_thinking":
             continue
-        data = _field(block, "data")
+        data = payload_field(block, "data")
         if not isinstance(data, str) or not data:
             continue
         parsed = _json_payload(data)
@@ -131,11 +132,11 @@ def _redacted_reasoning_details(content: Any) -> list[dict[str, Any]]:
 
 
 def _reasoning_detail_text(detail: Any) -> str | None:
-    kind = str(_field(detail, "type") or "").lower()
+    kind = str(payload_field(detail, "type") or "").lower()
     if "encrypted" in kind or "redacted" in kind:
         return None
     for key in ("text", "content", "reasoning"):
-        value = _field(detail, key)
+        value = payload_field(detail, key)
         if isinstance(value, str) and value:
             return value
     return None
@@ -144,7 +145,7 @@ def _reasoning_detail_text(detail: Any) -> str | None:
 def _preserved_reasoning_detail(detail: Any) -> str | None:
     if not isinstance(detail, Mapping):
         return None
-    kind = str(_field(detail, "type") or "").lower()
+    kind = str(payload_field(detail, "type") or "").lower()
     if (
         "encrypted" in kind
         or "redacted" in kind
@@ -160,15 +161,3 @@ def _json_payload(value: str) -> Any:
         return json.loads(value)
     except json.JSONDecodeError:
         return None
-
-
-def _field(item: Any, name: str) -> Any:
-    if isinstance(item, Mapping):
-        return item.get(name)
-    return getattr(item, name, None)
-
-
-def _is_sequence(value: Any) -> bool:
-    return isinstance(value, Sequence) and not isinstance(
-        value, str | bytes | bytearray
-    )

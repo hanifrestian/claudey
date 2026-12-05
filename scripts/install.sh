@@ -8,7 +8,7 @@ CLAUDE_INSTALL_URL="https://claude.ai/install.sh"
 CODEX_INSTALL_URL="https://chatgpt.com/codex/install.sh"
 PI_INSTALL_URL="https://pi.dev/install.sh"
 UV_INSTALL_URL="https://astral.sh/uv/install.sh"
-CLAUDEY_MACOS_BUNDLE_ID="io.github.vzfghc.claudey"
+CLAUDEY_MACOS_BUNDLE_ID="io.github.hanifrestian.claudey"
 CLAUDEY_MACOS_OWNER_FILE=".claudey-owner"
 # Include retired entry points so updates reject older Claudey processes before replacement.
 CLAUDEY_COMMANDS="claudey-desktop claudey-server claudey-claude claudey-codex claudey-pi claudey-init claudey"
@@ -17,7 +17,6 @@ dry_run=0
 voice_nim=0
 voice_local=0
 voice_all=0
-legacy_fcc=0
 install_claude=1
 install_codex=1
 install_pi=1
@@ -37,7 +36,6 @@ Options:
   --voice-local            Install local Whisper voice transcription support.
   --voice-all              Install all voice transcription backends.
   --torch-backend VALUE    Use a uv PyTorch backend, such as cu130. Requires local voice.
-  --legacy-fcc             Install fcc-* deprecation shims that print a notice and exit 2.
   --dry-run                Print commands without running them.
   --help                   Show this help text.
 USAGE
@@ -525,9 +523,6 @@ parse_args() {
                 torch_backend=${1#*=}
                 [ -n "$torch_backend" ] || fail "--torch-backend requires a non-empty value."
                 ;;
-            --legacy-fcc)
-                legacy_fcc=1
-                ;;
             --dry-run)
                 dry_run=1
                 ;;
@@ -616,39 +611,6 @@ configure_and_verify_claudey() {
     run "$tool_bin/claudey-server" --version
 }
 
-legacy_fcc_target() {
-    case "$1" in
-        fcc-server) printf '%s' "claudey-server" ;;
-        fcc-claude) printf '%s' "claudey-claude" ;;
-        fcc-codex) printf '%s' "claudey-codex" ;;
-        fcc-pi) printf '%s' "claudey-pi" ;;
-        fcc-desktop) printf '%s' "claudey-desktop" ;;
-        *) return 1 ;;
-    esac
-}
-
-install_legacy_fcc_shims() {
-    [ "$legacy_fcc" -eq 1 ] || return 0
-
-    for name in fcc-server fcc-claude fcc-codex fcc-pi fcc-desktop; do
-        target=$(legacy_fcc_target "$name")
-        if [ "$dry_run" -eq 1 ]; then
-            printf '+ write legacy shim %s -> %s\n' "$name" "$target"
-            continue
-        fi
-        [ -n "$tool_bin" ] || fail "The uv tool bin directory is unknown; cannot install legacy shims."
-        shim_path="$tool_bin/$name"
-        {
-            printf '%s\n' '#!/bin/sh'
-            printf '%s\n' "printf '%s\\n' '$name is deprecated: use $target' >&2"
-            printf '%s\n' 'exit 2'
-        } > "$shim_path"
-        chmod +x "$shim_path"
-    done
-
-    printf 'Legacy fcc-* shims installed: each prints a deprecation notice and exits 2.\n'
-}
-
 shell_quote() {
     escaped=$(printf '%s' "$1" | sed "s/'/'\\\\''/g")
     printf "'%s'" "$escaped"
@@ -703,7 +665,7 @@ install_macos_desktop_app() {
     <key>CFBundleExecutable</key>
     <string>claudey-desktop</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.vzfghc.claudey</string>
+    <string>io.github.hanifrestian.claudey</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleName</key>
@@ -769,11 +731,6 @@ install_claudey
 step "Configuring PATH and verifying Claudey"
 configure_and_verify_claudey
 
-if [ "$legacy_fcc" -eq 1 ]; then
-    step "Installing legacy fcc-* deprecation shims"
-    install_legacy_fcc_shims
-fi
-
 if [ "$(uname -s)" = "Darwin" ]; then
     step "Installing the Claudey desktop launcher"
     install_macos_desktop_app
@@ -796,8 +753,5 @@ else
     fi
     if [ "$pi_available" -eq 1 ]; then
         printf 'Run Pi with: claudey-pi\n'
-    fi
-    if [ "$legacy_fcc" -eq 1 ]; then
-        printf 'Legacy fcc-* commands now print a deprecation notice and exit 2.\n'
     fi
 fi

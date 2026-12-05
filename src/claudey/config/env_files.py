@@ -13,10 +13,6 @@ ANTHROPIC_AUTH_TOKEN_ENV = "ANTHROPIC_AUTH_TOKEN"
 
 CLAUDEY_ENV_FILE = "CLAUDEY_ENV_FILE"
 
-# Legacy spelling still honored so existing setups keep working after the
-# Claudey rename; CLAUDEY_ENV_FILE is canonical.
-HANS_ENV_FILE = "HANS_ENV_FILE"
-
 
 def repo_env_path() -> Path:
     """Return the repo-local env path."""
@@ -28,9 +24,8 @@ def explicit_env_path(env: Mapping[str, str] | None = None) -> Path | None:
     """Return the explicit env-file path, when configured."""
 
     source = env if env is not None else os.environ
-    for key in (CLAUDEY_ENV_FILE, HANS_ENV_FILE):
-        if explicit := source.get(key):
-            return Path(explicit)
+    if explicit := source.get(CLAUDEY_ENV_FILE):
+        return Path(explicit)
     return None
 
 

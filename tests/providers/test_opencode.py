@@ -111,7 +111,7 @@ def test_build_request_body_replays_tool_reasoning_natively(
     }
 
 
-@pytest.mark.parametrize("provider_id", ["opencode", "opencode_go", "pecut"])
+@pytest.mark.parametrize("provider_id", ["opencode", "opencode_go"])
 def test_build_request_body_presences_reasoning_for_missing_history(
     provider_id: str,
 ) -> None:
@@ -145,7 +145,7 @@ def test_build_request_body_presences_reasoning_for_missing_history(
     assert assistant["reasoning_content"] == ""
 
 
-@pytest.mark.parametrize("provider_id", ["opencode", "opencode_go", "pecut"])
+@pytest.mark.parametrize("provider_id", ["opencode", "opencode_go"])
 def test_build_request_disables_upstream_thinking_when_client_off(
     provider_id: str,
 ) -> None:

@@ -11,6 +11,7 @@ from claudey.cli.claude_env import (
     CLAUDE_BINARY_NAME,
     build_claude_proxy_env,
 )
+from claudey.core.payload_fields import string_or_none
 
 MANAGED_CLAUDE_MODEL_TIER = "fable"
 
@@ -191,26 +192,22 @@ def extract_managed_claude_session_id(event: Any) -> str | None:
     if not isinstance(event, dict):
         return None
 
-    if session_id := _string_value(event.get("session_id")):
+    if session_id := string_or_none(event.get("session_id")):
         return session_id
-    if session_id := _string_value(event.get("sessionId")):
+    if session_id := string_or_none(event.get("sessionId")):
         return session_id
 
     for key in ("init", "system", "result", "metadata"):
         nested = event.get(key)
         if not isinstance(nested, dict):
             continue
-        if session_id := _string_value(nested.get("session_id")):
+        if session_id := string_or_none(nested.get("session_id")):
             return session_id
-        if session_id := _string_value(nested.get("sessionId")):
+        if session_id := string_or_none(nested.get("sessionId")):
             return session_id
 
     conversation = event.get("conversation")
     if isinstance(conversation, dict):
-        return _string_value(conversation.get("id"))
+        return string_or_none(conversation.get("id"))
 
     return None
-
-
-def _string_value(value: Any) -> str | None:
-    return value if isinstance(value, str) else None

@@ -29,6 +29,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+from loguru import logger
 
 from claudey.config.paths import CLAUDEY_CONFIG_DIRNAME, config_dir_path
 from claudey.config.settings import get_settings
@@ -301,7 +302,9 @@ def fetch_month_usage(
         if str(exc) == "invalid_token":
             raise
         return None
-    except Exception:
+    except Exception as exc:
+        # Only the exception type is logged: messages could echo request data.
+        logger.debug("DeepSeek month usage fetch failed: {}", type(exc).__name__)
         return None
     amount_days = _parse_amount_days(amount_payload)
     cost_days, _ = _parse_cost_days(cost_payload)
@@ -401,7 +404,9 @@ def balance_usd(api_key: str) -> dict[str, Any] | None:
             )
             response.raise_for_status()
             payload = response.json()
-    except Exception:
+    except Exception as exc:
+        # Only the exception type is logged: messages could echo request data.
+        logger.debug("DeepSeek balance fetch failed: {}", type(exc).__name__)
         return None
     infos = payload.get("balance_infos") if isinstance(payload, dict) else None
     if not isinstance(infos, list) or not infos:

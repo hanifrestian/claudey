@@ -61,10 +61,7 @@ def test_ci_sh_runs_ci_checks_in_order() -> None:
     text = _script_text("ci.sh")
     legacy_future_import = "from __future__ import " + "annotations"
 
-    assert (
-        'CHECK_ORDER="logos icons suppressions ruff-format ruff-check ty pytest"'
-        in text
-    )
+    assert 'CHECK_ORDER="logos suppressions ruff-format ruff-check ty pytest"' in text
     assert "grep -rE" in text
     assert "Fix the underlying type/import issue instead" in text
     assert legacy_future_import in text
@@ -136,7 +133,7 @@ def test_ci_sh_dry_run_prints_local_ruff_repair_commands(
     assert "uv is required" not in result.stderr
 
 
-def test_ci_sh_icons_dry_run_prints_icon_check() -> None:
+def test_ci_sh_rejects_the_removed_icons_check() -> None:
     result = subprocess.run(
         [
             _shell_interpreter(),
@@ -152,9 +149,8 @@ def test_ci_sh_icons_dry_run_prints_icon_check() -> None:
         check=False,
     )
 
-    assert result.returncode == 0
-    assert "+ uv run python scripts/generate_icons.py --check" in result.stdout
-    assert "uv is required" not in result.stderr
+    assert result.returncode != 0
+    assert "generate_icons" not in result.stdout
 
 
 def test_ci_sh_suppression_only_does_not_require_uv() -> None:

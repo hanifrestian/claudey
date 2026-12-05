@@ -15,7 +15,7 @@ def build_claude_proxy_env(
     auth_token: str,
     base_env: Mapping[str, str],
 ) -> dict[str, str]:
-    """Return the canonical environment for Claude Code proxy sessions."""
+    """Return the canonical environment for Claude Code sessions run through Claudey."""
 
     # Claude's aggregate traffic flag also suppresses gateway model discovery.
     env = with_local_proxy_bypass(

@@ -3,14 +3,13 @@ set -eu
 
 PACKAGE_NAME="claudey"
 CLAUDEY_HOME_DIRNAME=".claudey"
-CLAUDEY_MACOS_BUNDLE_ID="io.github.vzfghc.claudey"
+CLAUDEY_MACOS_BUNDLE_ID="io.github.hanifrestian.claudey"
+# Compatibility: installs made before the bundle id moved to the hanifrestian
+# owner wrote this id to the owner file; still recognise them so they uninstall.
+CLAUDEY_MACOS_PREVIOUS_BUNDLE_ID="io.github.vzfghc.claudey"
 CLAUDEY_MACOS_OWNER_FILE=".claudey-owner"
 # Include retired entry points so older installations are fully stopped and removed.
 CLAUDEY_COMMANDS="claudey-desktop claudey-server claudey-claude claudey-codex claudey-pi claudey-init claudey"
-# Retired hans-* entry points from before the Claudey rename.
-LEGACY_HANS_COMMANDS="hans-desktop hans-server hans-claude hans-codex hans-pi hans-init"
-# Legacy fcc-* deprecation shims installed via install.sh --legacy-fcc.
-LEGACY_FCC_COMMANDS="fcc-server fcc-claude fcc-codex fcc-pi fcc-desktop"
 
 dry_run=0
 uv_tool_bin=""
@@ -20,7 +19,6 @@ show_usage() {
 Usage: uninstall.sh [options]
 
 Removes the Claudey uv tool and deletes ~/.claudey/ after removal is verified.
-Also removes the legacy fcc-* deprecation shims installed by --legacy-fcc.
 Does not remove uv, Claude Code, Codex, Pi, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
@@ -131,7 +129,7 @@ is_claudey_command_running() {
 
 assert_no_claudey_processes_running() {
     running=""
-    for command_name in $CLAUDEY_COMMANDS $LEGACY_HANS_COMMANDS; do
+    for command_name in $CLAUDEY_COMMANDS; do
         if is_claudey_command_running "$command_name"; then
             running="${running} ${command_name}"
         fi
@@ -196,7 +194,7 @@ verify_claudey_commands_removed() {
     fi
 
     remaining=""
-    for command_name in $CLAUDEY_COMMANDS $LEGACY_HANS_COMMANDS; do
+    for command_name in $CLAUDEY_COMMANDS; do
         command_path="$uv_tool_bin/$command_name"
         if [ -e "$command_path" ] || [ -L "$command_path" ]; then
             remaining="${remaining} ${command_path}"
@@ -207,27 +205,15 @@ verify_claudey_commands_removed() {
     fi
 }
 
-remove_legacy_fcc_shims() {
-    [ -n "$uv_tool_bin" ] || return 0
-
-    for name in $LEGACY_FCC_COMMANDS; do
-        shim_path="$uv_tool_bin/$name"
-        [ -e "$shim_path" ] || continue
-        if grep -q "is deprecated: use " "$shim_path" 2>/dev/null; then
-            run rm -f "$shim_path"
-        else
-            printf 'A file not managed by Claudey exists at %s; leaving it unchanged.\n' "$shim_path"
-        fi
-    done
-}
-
 macos_app_is_claudey_owned() {
     app_dir=$1
     owner_file="$app_dir/Contents/$CLAUDEY_MACOS_OWNER_FILE"
     [ -d "$app_dir" ] &&
         [ ! -L "$app_dir" ] &&
-        [ -f "$owner_file" ] &&
-        [ "$(cat "$owner_file")" = "$CLAUDEY_MACOS_BUNDLE_ID" ]
+        [ -f "$owner_file" ] || return 1
+    owner_id=$(cat "$owner_file")
+    [ "$owner_id" = "$CLAUDEY_MACOS_BUNDLE_ID" ] ||
+        [ "$owner_id" = "$CLAUDEY_MACOS_PREVIOUS_BUNDLE_ID" ]
 }
 
 remove_macos_desktop_app() {
@@ -306,9 +292,6 @@ uninstall_claudey
 
 step "Verifying Claudey entry points were removed"
 verify_claudey_commands_removed
-
-step "Removing legacy fcc-* deprecation shims"
-remove_legacy_fcc_shims
 
 step "Removing the Claudey desktop launcher"
 remove_macos_desktop_app

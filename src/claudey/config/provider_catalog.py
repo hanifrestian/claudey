@@ -39,8 +39,6 @@ COHERE_DEFAULT_BASE = "https://api.cohere.ai/compatibility/v1"
 GITHUB_MODELS_DEFAULT_BASE = "https://models.github.ai/inference"
 # Z.ai GLM Coding Plan OpenAI-compatible Chat Completions API.
 ZAI_DEFAULT_BASE = "https://api.z.ai/api/coding/paas/v4"
-# PecutOpus OpenAI-compatible gateway.
-PECUT_DEFAULT_BASE = "https://api.pecutopus.web.id/v1"
 # Google AI Studio Gemini API OpenAI-compat layer (not Vertex AI).
 GEMINI_DEFAULT_BASE = "https://generativelanguage.googleapis.com/v1beta/openai/"
 # Vertex AI API root. The provider owns project/location endpoint composition.
@@ -51,7 +49,7 @@ SAMBANOVA_DEFAULT_BASE = "https://api.sambanova.ai/v1"
 # Kilo.ai gateway OpenAI-compatible Chat Completions API.
 KILO_DEFAULT_BASE = "https://api.kilo.ai/api/gateway"
 OPENAI_CODEX_DEFAULT_BASE = "https://chatgpt.com/backend-api/codex"
-# Free/cheap OpenAI-compatible gateways (Phase A: free-coding-models ingestion).
+# Free or low-cost OpenAI-compatible gateways.
 SCALEWAY_DEFAULT_BASE = "https://api.scaleway.ai/v1"
 # Alibaba DashScope international OpenAI-compatible layer.
 QWEN_DEFAULT_BASE = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
@@ -360,13 +358,6 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
         default_base_url=ZAI_DEFAULT_BASE,
         proxy_attr="zai_proxy",
     ),
-    "pecut": ProviderDescriptor(
-        provider_id="pecut",
-        display_name="Pecut",
-        credential_env="PECUT_API_KEY",
-        credential_attr="pecut_api_key",
-        default_base_url=PECUT_DEFAULT_BASE,
-    ),
     "ollama_cloud": ProviderDescriptor(
         provider_id="ollama_cloud",
         display_name="Ollama Cloud",
@@ -376,7 +367,7 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
         default_base_url=OLLAMA_CLOUD_DEFAULT_BASE,
         proxy_attr="ollama_cloud_proxy",
     ),
-    # === Phase A free OpenAI-compatible gateways ===
+    # Free or low-cost OpenAI-compatible gateways.
     "scaleway": ProviderDescriptor(
         provider_id="scaleway",
         display_name="Scaleway AI",

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "claudey"
-version = "6.2.1"
+version = "6.3.0"
 description = "Local proxy connecting coding agents to OpenAI-compatible AI providers"
 readme = "README.md"
 requires-python = ">=3.14.0"
@@ -27,7 +27,6 @@ dependencies = [
     "requests[socks]>=2.34.2",
     "pystray>=0.19.5; sys_platform == 'win32' or sys_platform == 'darwin'",
     "Pillow>=12.0.0; sys_platform == 'win32' or sys_platform == 'darwin'",
-    "playwright>=1.62.0",
 ]
 
 [project.scripts]
@@ -55,6 +54,9 @@ voice_local = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/claudey"]
+# The admin UI source and its npm lockfile are build inputs; the wheel ships only
+# the built admin_ui_dist that the server serves.
+exclude = ["src/claudey/api/admin_static/admin-ui/**"]
 
 [tool.hatch.build.targets.wheel.force-include]
 ".env.example" = "claudey/config/env.example"
@@ -80,6 +82,8 @@ dev = [
     "pytest-xdist>=3.8.0",
     "mutmut>=3.7.0",
     "schemathesis>=4.24.3",
+    "playwright>=1.62.0",
+    "pytest-playwright>=0.10.0",
 ]
 
 [tool.mutmut]

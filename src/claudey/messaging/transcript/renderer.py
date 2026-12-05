@@ -3,6 +3,8 @@
 from collections import deque
 from collections.abc import Iterable
 
+from loguru import logger
+
 from .context import RenderCtx
 from .segments import Segment
 
@@ -18,7 +20,13 @@ def render_segments(
     for segment in segments:
         try:
             output = segment.render(ctx)
-        except Exception:
+        except Exception as exc:
+            # Type names only: a traceback could carry transcript content.
+            logger.debug(
+                "Skipping transcript segment {} that failed to render: {}",
+                type(segment).__name__,
+                type(exc).__name__,
+            )
             continue
         if output:
             rendered.append(output)

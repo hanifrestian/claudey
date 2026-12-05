@@ -9,7 +9,7 @@ from urllib.parse import urlsplit
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from claudey.application.connected_accounts import (
@@ -169,16 +169,9 @@ def _admin_ui_response() -> HTMLResponse:
 
 @router.get("/admin", include_in_schema=False)
 async def admin_page(request: Request):
-    """React admin app — Phase 4 replacement for the retired vanilla admin."""
+    """Serve the React admin app shell (loopback only)."""
     require_loopback_admin(request)
     return _admin_ui_response()
-
-
-@router.get("/admin/ui", include_in_schema=False)
-async def admin_ui_redirect(request: Request):
-    """Legacy path — the React app now lives at /admin (Phase 4 sunset)."""
-    require_loopback_admin(request)
-    return RedirectResponse("/admin", status_code=308)
 
 
 @router.get("/admin/assets/{filename}", include_in_schema=False)

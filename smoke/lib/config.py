@@ -47,12 +47,7 @@ SECRET_KEY_PARTS = ("KEY", "TOKEN", "SECRET", "WEBHOOK", "AUTH")
 
 
 def smoke_env(key: str) -> str | None:
-    """Return the canonical CLAUDEY_* env value, falling back to legacy HANS_* and FCC_*.
-
-    The Claudey rebrand renamed the smoke-suite environment variables from the
-    FCC_* prefix to CLAUDEY_* (via HANS_*); all spellings keep working so existing
-    developer environments and CI configs survive the upgrade unchanged.
-    """
+    """Return the smoke-suite env value for ``key``, or None when unset."""
     return _env_value(os.environ, key)
 
 
@@ -64,11 +59,7 @@ def smoke_env_default(key: str, default: str) -> str:
 
 
 def _env_value(source: Mapping[str, str], key: str) -> str | None:
-    value = source.get(key)
-    if value is None and key.startswith("CLAUDEY_"):
-        rest = key.removeprefix("CLAUDEY_")
-        value = source.get(f"HANS_{rest}") or source.get(f"FCC_{rest}")
-    return value
+    return source.get(key)
 
 
 PROVIDER_SMOKE_DEFAULT_MODELS: dict[str, str] = {

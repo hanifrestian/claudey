@@ -149,7 +149,7 @@ class ApplicationRuntime:
     async def start(self) -> None:
         if self._started:
             return
-        logger.info("Starting Claude Code Proxy...")
+        logger.info("Starting Claudey...")
         try:
             warn_if_process_auth_token(self.settings)
             await self.provider_manager.warm_referenced_model_cache()

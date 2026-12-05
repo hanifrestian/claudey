@@ -9,7 +9,6 @@ counterpart: a small atomic JSON store under ``~/.claudey`` that the factory
 consults before the catalog, and that routing and the Admin UI share in-process.
 """
 
-import json
 import os
 import re
 from dataclasses import dataclass
@@ -17,6 +16,7 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
+from claudey.config.json_records import read_json_records, write_json_records
 from claudey.config.paths import config_dir_path
 from claudey.core.secret_crypto import (
     SecretCryptoError,
@@ -112,31 +112,9 @@ def validate_base_url(base_url: str) -> str:
     return value
 
 
-def _read_records(path: Path) -> list[dict[str, Any]]:
-    """Read raw JSON rows, tolerating a missing or corrupt store."""
-    if not path.is_file():
-        return []
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except OSError, ValueError:
-        return []
-    if isinstance(payload, list):
-        return [entry for entry in payload if isinstance(entry, dict)]
-    return []
-
-
 def _write_records(path: Path, records: list[dict[str, Any]]) -> None:
-    """Atomically persist JSON rows (tmp file + os.replace)."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temp_path = path.with_suffix(path.suffix + ".tmp")
-    try:
-        temp_path.write_text(
-            json.dumps(_encrypt_for_write(records), indent=2) + "\n",
-            encoding="utf-8",
-        )
-        os.replace(temp_path, path)
-    finally:
-        temp_path.unlink(missing_ok=True)
+    """Encrypt API keys when a key is configured, then persist atomically."""
+    write_json_records(path, _encrypt_for_write(records))
 
 
 class CustomProviderStore:
@@ -164,7 +142,7 @@ class CustomProviderStore:
         path = self._resolved_path()
         if self._records is None or path != self._active_path:
             self._active_path = path
-            self._records = _parse_records(_read_records(path))
+            self._records = _parse_records(read_json_records(path))
         return self._records
 
     def all_records(self) -> list[CustomProviderRecord]:
@@ -194,7 +172,7 @@ class CustomProviderStore:
         _write_records(path, _dump_records(updated))
         # Reload so the in-memory view mirrors what is on disk (e.g. keys that
         # were transparently encrypted at-rest by a configured key).
-        self._records = _parse_records(_read_records(path))
+        self._records = _parse_records(read_json_records(path))
         return list(self._records)
 
     def remove(self, provider_id: str) -> bool:
@@ -205,7 +183,7 @@ class CustomProviderStore:
             return False
         path = self._resolved_path()
         _write_records(path, _dump_records(kept))
-        self._records = _parse_records(_read_records(path))
+        self._records = _parse_records(read_json_records(path))
         return True
 
 

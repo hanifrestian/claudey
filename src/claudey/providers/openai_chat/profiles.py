@@ -142,7 +142,7 @@ def _policy(
 def custom_openai_chat_profile(provider_name: str) -> OpenAIChatProfile:
     """Build the transport profile for an admin-defined OpenAI-compatible endpoint.
 
-    This is the runtime counterpart of a built-in profile (e.g. Pecut): the
+    This is the runtime counterpart of a built-in profile (e.g. OpenCode): the
     generic ``OpenAIChatProvider`` needs a profile, but custom provider ids can
     never join :data:`OPENAI_CHAT_PROFILES` because the runtime factory asserts
     every profile id is a catalog provider. The custom base URL is used verbatim
@@ -178,15 +178,6 @@ OPENAI_CHAT_PROFILES: dict[str, OpenAIChatProfile] = {
     ),
     "opencode": OpenAIChatProfile(
         _policy("OPENCODE", ReasoningReplayMode.REASONING_CONTENT),
-        NO_REASONING,
-        postprocessors=(ensure_deepseek_replayable_thinking,),
-    ),
-    "pecut": OpenAIChatProfile(
-        _policy(
-            "PECUT",
-            ReasoningReplayMode.REASONING_CONTENT,
-            default_max_tokens=ANTHROPIC_DEFAULT_MAX_OUTPUT_TOKENS,
-        ),
         NO_REASONING,
         postprocessors=(ensure_deepseek_replayable_thinking,),
     ),
@@ -390,7 +381,7 @@ OPENAI_CHAT_PROFILES: dict[str, OpenAIChatProfile] = {
         ),
         reasoning_delta_field="reasoning",
     ),
-    # === Phase A free OpenAI-compatible gateways ===
+    # Free or low-cost OpenAI-compatible gateways.
     "scaleway": OpenAIChatProfile(
         _policy(
             "SCALEWAY",

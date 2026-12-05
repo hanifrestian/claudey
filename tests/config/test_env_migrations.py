@@ -7,12 +7,9 @@ from claudey.config.env_files import (
     explicit_env_path,
 )
 from claudey.config.env_migrations import (
-    CLAUDEY_SMOKE_TARGETS,
-    HANS_ENV_FILE,
-    HANS_SMOKE_TARGETS,
+    ENV_MIGRATIONS,
     HUGGINGFACE_API_KEY_ENV,
     HUGGINGFACE_TOKEN_MIGRATION,
-    LEGACY_HANS_MIGRATIONS,
     LEGACY_HUGGINGFACE_TOKEN_ENV,
     REASONING_MIGRATIONS,
     env_text_needs_migration,
@@ -157,26 +154,16 @@ def test_claudey_env_file_resolves_correctly(monkeypatch, tmp_path: Path) -> Non
     assert result == explicit
 
 
-def test_legacy_hans_migrations_rename_to_claudey_canonical() -> None:
-    text = (
-        f"{HANS_ENV_FILE}=legacy.env\n"
-        f"{HANS_SMOKE_TARGETS}=providers\n"
-        "MODEL=nvidia_nim/model\n"
+def test_hans_env_keys_are_no_longer_migrated() -> None:
+    text = "HANS_ENV_FILE=legacy.env\nHANS_SMOKE_TARGETS=providers\n"
+
+    assert not any(
+        env_text_needs_migration(text, migration) for migration in ENV_MIGRATIONS
     )
 
-    for migration in LEGACY_HANS_MIGRATIONS:
-        text, _ = migrate_env_key_in_text(text, migration)
 
-    assert HANS_ENV_FILE not in text
-    assert HANS_SMOKE_TARGETS not in text
-    assert "CLAUDEY_ENV_FILE=legacy.env" in text
-    assert f"{CLAUDEY_SMOKE_TARGETS}=providers" in text
-    assert "MODEL=nvidia_nim/model" in text
+def test_explicit_env_path_ignores_hans_env_file(monkeypatch) -> None:
+    monkeypatch.delenv(CLAUDEY_ENV_FILE, raising=False)
+    monkeypatch.setenv("HANS_ENV_FILE", "/tmp/legacy-explicit.env")
 
-
-def test_explicit_env_path_accepts_legacy_hans_env_file(monkeypatch) -> None:
-    explicit = Path("/tmp/legacy-explicit.env")
-
-    monkeypatch.setenv("HANS_ENV_FILE", str(explicit))
-
-    assert explicit_env_path() == explicit
+    assert explicit_env_path() is None

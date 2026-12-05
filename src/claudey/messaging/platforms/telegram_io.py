@@ -193,7 +193,7 @@ class TelegramMessenger(QueuedMessenger):
         for mid in message_ids:
             try:
                 mids.append(int(mid))
-            except Exception:
+            except ValueError:
                 continue
         if not mids:
             return

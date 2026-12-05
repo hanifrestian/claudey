@@ -41,7 +41,6 @@ def _clear_process_config(monkeypatch) -> None:
         "HUGGINGFACE_API_KEY",
         "OPENROUTER_API_KEY",
         "DEEPSEEK_API_KEY",
-        "PECUT_API_KEY",
         "DEEPSEEK_SESSION_TOKEN",
         "AWS_BEARER_TOKEN_BEDROCK",
         "BEDROCK_BASE_URL",
@@ -129,7 +128,6 @@ def test_admin_http_errors_are_never_cached(
         "nvidia_nim",
         "anthropic",
         "wafer",
-        "pecut",
     ),
 )
 def test_admin_provider_logos_are_served(monkeypatch, tmp_path, provider_id):
@@ -212,7 +210,7 @@ def test_admin_cache_policy_does_not_match_similar_public_paths(monkeypatch, tmp
 
 
 def _react_bundle() -> str:
-    """Read the committed React bundle (Phase 4: the app at /admin)."""
+    """Read the committed React bundle served at /admin."""
     assets = Path("src/claudey/api/admin_static/admin_ui_dist/assets")
     bundles = sorted(assets.glob("index-*.js"))
     assert bundles, "admin-ui build must be committed"
@@ -249,19 +247,18 @@ def test_admin_ui_entry_is_served(monkeypatch, tmp_path):
     assert response.headers["cache-control"] == "no-store"
 
 
-def test_admin_ui_legacy_path_redirects(monkeypatch, tmp_path):
+def test_admin_ui_legacy_path_is_gone(monkeypatch, tmp_path):
     _set_home(monkeypatch, tmp_path)
     response = _local_client(create_test_app()).get("/admin/ui", follow_redirects=False)
 
-    assert response.status_code == 308
-    assert response.headers["location"] == "/admin"
+    assert response.status_code == 404
 
 
 def test_admin_ui_is_loopback_only(monkeypatch, tmp_path):
     _set_home(monkeypatch, tmp_path)
     remote_client = TestClient(create_test_app(), client=("203.0.113.10", 50000))
 
-    assert remote_client.get("/admin/ui").status_code == 403
+    assert remote_client.get("/admin").status_code == 403
 
 
 def test_admin_ui_assets_are_served(monkeypatch, tmp_path):
@@ -414,7 +411,7 @@ def test_admin_config_masks_secrets_and_exposes_manifest(monkeypatch, tmp_path):
     assert "ANTHROPIC_AUTH_TOKEN" in keys
     assert "OPENROUTER_API_KEY" in keys
     assert "DEEPSEEK_API_KEY" in keys
-    assert "PECUT_API_KEY" in keys
+    assert "PECUT_API_KEY" not in keys
     assert "DEEPSEEK_SESSION_TOKEN" in keys
     assert "AWS_BEARER_TOKEN_BEDROCK" in keys
     assert "BEDROCK_BASE_URL" in keys

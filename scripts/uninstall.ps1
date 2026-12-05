@@ -20,23 +20,6 @@ $ClaudeyCommands = @(
     "claudey-init",
     "claudey"
 )
-# Retired hans-* entry points from before the Claudey rename.
-$LegacyHansCommands = @(
-    "hans-desktop",
-    "hans-server",
-    "hans-claude",
-    "hans-codex",
-    "hans-pi",
-    "hans-init"
-)
-# Legacy fcc-* deprecation shims installed via install.ps1 -LegacyFcc.
-$LegacyFccCommands = @(
-    "fcc-server",
-    "fcc-claude",
-    "fcc-codex",
-    "fcc-pi",
-    "fcc-desktop"
-)
 $script:UvPath = ""
 $script:UvToolBin = ""
 
@@ -45,7 +28,6 @@ function Show-Usage {
 Usage: uninstall.ps1 [options]
 
 Removes the Claudey uv tool and deletes ~/.claudey/ after removal is verified.
-Also removes the legacy fcc-* deprecation shims installed by -LegacyFcc.
 Does not remove uv, Claude Code, Codex, Pi, the uv-managed Python runtime, or shared PATH entries.
 
 Options:
@@ -141,7 +123,7 @@ function Add-KnownUvPaths {
 
 function Assert-NoClaudeyProcessesRunning {
     $running = @()
-    foreach ($commandName in @($ClaudeyCommands + $LegacyHansCommands)) {
+    foreach ($commandName in $ClaudeyCommands) {
         $processes = @(Get-Process -Name $commandName -ErrorAction SilentlyContinue)
         if ($processes.Count -gt 0) {
             $running += $commandName
@@ -216,7 +198,7 @@ function Confirm-ClaudeyCommandsRemoved {
 
     $remaining = @()
     $extensions = @("", ".exe", ".cmd", ".bat", ".ps1")
-    foreach ($commandName in @($ClaudeyCommands + $LegacyHansCommands)) {
+    foreach ($commandName in $ClaudeyCommands) {
         foreach ($extension in $extensions) {
             $commandPath = Join-Path $script:UvToolBin "$commandName$extension"
             if (Test-Path -LiteralPath $commandPath) {
@@ -226,31 +208,6 @@ function Confirm-ClaudeyCommandsRemoved {
     }
     if ($remaining.Count -gt 0) {
         throw "Claudey entry points remain after uv uninstall: $($remaining -join ', '); ~/.claudey was not deleted."
-    }
-}
-
-function Remove-LegacyFccShims {
-    if ($DryRun) {
-        Write-Host "+ remove legacy fcc-* deprecation shims from the uv tool bin directory"
-        return
-    }
-    if ([string]::IsNullOrWhiteSpace($script:UvToolBin)) {
-        return
-    }
-
-    foreach ($name in $LegacyFccCommands) {
-        $shimPath = Join-Path $script:UvToolBin "$name.cmd"
-        if (-not (Test-Path -LiteralPath $shimPath -PathType Leaf)) {
-            continue
-        }
-        $content = Get-Content -LiteralPath $shimPath -Raw -ErrorAction SilentlyContinue
-        if ($null -ne $content -and $content.Contains("is deprecated: use ")) {
-            Write-Host "+ Remove-Item -LiteralPath $(Format-Argument $shimPath) -Force"
-            Remove-Item -LiteralPath $shimPath -Force
-        }
-        else {
-            Write-Host "A file not managed by Claudey exists at $shimPath; leaving it unchanged."
-        }
     }
 }
 
@@ -363,9 +320,6 @@ Uninstall-Claudey
 
 Write-Step "Verifying Claudey entry points were removed"
 Confirm-ClaudeyCommandsRemoved
-
-Write-Step "Removing legacy fcc-* deprecation shims"
-Remove-LegacyFccShims
 
 Write-Step "Removing Claudey desktop shortcuts"
 Remove-ClaudeyDesktopShortcuts

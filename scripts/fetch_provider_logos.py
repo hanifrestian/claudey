@@ -46,7 +46,6 @@ PROVIDER_LOBEHUB_BRAND: dict[str, str | None] = {
     "cohere": "Cohere",
     "github_models": "Github",
     "wafer": None,
-    "pecut": None,
     "novita": None,
     "qwen": None,
     "routeway": None,

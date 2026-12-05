@@ -1,12 +1,8 @@
 """Golden characterization tests for markdown rendering.
 
-These tests pin the exact byte output of both Telegram MarkdownV2 and Discord
-markdown converters before the Sprint 6 refactor (extraction of the shared
-inline token-walk skeleton). They must pass BEFORE extraction and remain
-byte-identical AFTER extraction.
-
-If any golden output changes during refactor, the abstraction is wrong and
-must be revised or reverted.
+These tests pin the exact byte output of the Telegram MarkdownV2 and Discord
+markdown converters, which share one inline token-walk skeleton. A change to
+any golden output means a converter's rendering changed and needs review.
 """
 
 import pytest
@@ -130,7 +126,7 @@ from claudey.messaging.rendering.telegram_markdown import render_markdown_to_mdv
 def test_markdown_rendering_byte_identical(
     markdown: str, expected_telegram: str, expected_discord: str
 ):
-    """Both converters produce exact expected byte output (pre-refactor golden)."""
+    """Both converters produce the exact expected byte output."""
     telegram_out = render_markdown_to_mdv2(markdown)
     discord_out = render_markdown_to_discord(markdown)
 

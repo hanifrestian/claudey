@@ -1,11 +1,12 @@
 """Provider model-list response parsing helpers."""
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Iterable
 from typing import Any
 
 from claudey.core.model_metadata import (
     ProviderModelInfo as _ProviderModelInfo,
 )
+from claudey.core.payload_fields import is_sequence, payload_field
 
 
 class ModelListResponseError(ValueError):
@@ -33,7 +34,7 @@ def extract_openai_model_infos(
     """Extract model metadata from an OpenAI-compatible ``/models`` response."""
     model_ids: set[str] = set()
     for item in model_list_items(payload, provider_name=provider_name):
-        model_id = _field(item, "id")
+        model_id = payload_field(item, "id")
         if not isinstance(model_id, str) or not model_id.strip():
             raise _malformed(provider_name, "expected every data item to include id")
         model_ids.add(model_id)
@@ -51,12 +52,12 @@ def extract_tool_capable_model_infos(
 
     model_infos: set[_ProviderModelInfo] = set()
     for item in data:
-        model_id = _field(item, "id")
+        model_id = payload_field(item, "id")
         if not isinstance(model_id, str) or not model_id.strip():
             raise _malformed(provider_name, "expected every data item to include id")
 
-        supported_parameters = _field(item, "supported_parameters")
-        if not _is_sequence(supported_parameters):
+        supported_parameters = payload_field(item, "supported_parameters")
+        if not is_sequence(supported_parameters):
             continue
         supported_parameter_names = {
             param for param in supported_parameters if isinstance(param, str)
@@ -75,22 +76,10 @@ def extract_tool_capable_model_infos(
 
 def model_list_items(payload: Any, *, provider_name: str) -> tuple[Any, ...]:
     """Return a validated OpenAI-shaped model-list data array."""
-    data = _field(payload, "data")
-    if not _is_sequence(data):
+    data = payload_field(payload, "data")
+    if not is_sequence(data):
         raise _malformed(provider_name, "expected top-level data array")
     return tuple(data)
-
-
-def _field(item: Any, name: str) -> Any:
-    if isinstance(item, Mapping):
-        return item.get(name)
-    return getattr(item, name, None)
-
-
-def _is_sequence(value: Any) -> bool:
-    return isinstance(value, Sequence) and not isinstance(
-        value, str | bytes | bytearray
-    )
 
 
 def _malformed(provider_name: str, reason: str) -> ModelListResponseError:

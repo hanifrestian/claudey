@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "./tokens.css";
 
 /* Tailwind v4 CSS-first theme mapping to the design tokens. Every apple/firecrawl
@@ -144,6 +145,7 @@
   }
 }
 
+/* Covers every animation, including the tw-animate-css enter/exit utilities. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

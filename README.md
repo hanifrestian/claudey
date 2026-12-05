@@ -24,28 +24,7 @@ Use free, paid or local models, chain fallbacks, and manage it all from one loca
   <img src="assets/admin-page.png" alt="Claudey Admin UI Providers page with four providers configured" width="800">
   <p><em>The Admin UI. Add a key, test it, then pick models and fallbacks.</em></p>
   <p>Why and how it was built: <a href="https://hanif.rest/projects/claudey">the Claudey case study</a>.</p>
-</div>
-
-<div align="center">
-  <img src="assets/pic.png" alt="Claudey in action" width="700">
-  <p><em>Claude Code running through the Claudey proxy.</em></p>
-</div>
-
-<div align="center">
-  <img src="assets/codex.png" alt="Codex CLI in action through Claudey" width="700">
-  <p><em>Codex CLI using the local Claudey Responses provider.</em></p>
-</div>
-
-<a id="model-picker"></a>
-
-<div align="center">
-  <img src="assets/cc-model-picker.png" alt="Claude Code model picker showing gateway models" width="700">
-  <p><em>Claude Code native <code>/model</code> picker with Claudey gateway models.</em></p>
-</div>
-
-<div align="center">
-  <img src="assets/codex-model-picker.png" alt="Codex model picker showing generated Claudey model catalog" width="700">
-  <p><em>Codex native <code>/model</code> picker with the generated Claudey catalog.</em></p>
+  <p>Built on <a href="https://github.com/Alishahryar1/free-claude-code">free-claude-code</a> by Ali Khokhar.</p>
 </div>
 
 ## What You Get
@@ -568,6 +547,10 @@ Windows PowerShell:
 - [Architecture and extension guide](ARCHITECTURE.md)
 - [Contributing guide](CONTRIBUTING.md)
 
+## Credits
+
+Claudey started as a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar, taken in August 2026 while it was MIT licensed. His proxy core, protocol translation and the Claude Code, Codex and Pi launchers are the foundation everything here runs on. Claudey adds fallback chains and combos, custom providers, a rebuilt Admin UI and more providers. Thank you, Ali.
+
 ## License
 
-MIT License. See [LICENSE](LICENSE) for details.
+MIT License. See [LICENSE](LICENSE) for details. The original free-claude-code copyright notice is kept in that file.

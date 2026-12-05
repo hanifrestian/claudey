@@ -347,6 +347,7 @@ export function Sidebar({ items, activeId, onNavigate, footer }: SidebarProps) {
 
   return (
     <aside
+      id="sectionNav"
       ref={sidebarRef}
       className={cn(
         "relative z-20 flex h-full flex-col border-r border-hairline bg-canvas transition-none",

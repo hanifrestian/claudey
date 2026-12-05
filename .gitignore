@@ -19,6 +19,9 @@ mutants/
 mutant-tests/
 # schemathesis local state
 .schemathesis/
+schemathesis-output/
+# pytest-html / coverage HTML reports
+html/
 .vscode
 # npm dev dependency for scripts/fetch_provider_logos.py
 node_modules/

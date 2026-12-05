@@ -41,8 +41,15 @@ def test_readme_provider_table_covers_full_catalog() -> None:
     readme = (repo_root / "README.md").read_text(encoding="utf-8")
     provider_section = readme.split("## Choose A Provider", 1)[1].split("\n## ", 1)[0]
     rows = [line for line in provider_section.splitlines() if line.startswith("| [")]
+    # Connected accounts have no Admin UI page yet, so the README omits them.
+    configurable = {
+        provider_id
+        for provider_id, desc in PROVIDER_CATALOG.items()
+        if desc.auth_kind is not ProviderAuthKind.CONNECTED_ACCOUNT
+    }
 
-    assert f"Switch among {len(PROVIDER_CATALOG)} cloud and local providers" in readme
+    assert f"Switch among {len(configurable)} cloud and local providers" in readme
+    assert f"on {len(configurable)} model providers" in readme
     prefixes: list[str] = []
     for row in rows:
         example_cell = row.split("|")[3]
@@ -50,9 +57,9 @@ def test_readme_provider_table_covers_full_catalog() -> None:
         assert match is not None, row
         prefixes.append(match.group(1))
 
-    assert len(rows) == len(PROVIDER_CATALOG)
+    assert len(rows) == len(configurable)
     assert len(prefixes) == len(set(prefixes))
-    assert set(prefixes) == set(PROVIDER_CATALOG)
+    assert set(prefixes) == configurable
 
 
 def test_feature_inventory_is_unique_and_decision_complete() -> None:

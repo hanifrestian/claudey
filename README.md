@@ -4,7 +4,7 @@
 
 <h1>Claudey</h1>
 
-A local proxy that runs Claude Code, Codex and Pi on 36 model providers, from Gemini to local Ollama.
+A local proxy that runs Claude Code, Codex and Pi on 34 model providers, from Gemini to local Ollama.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
@@ -31,7 +31,7 @@ Use free, paid or local models, chain fallbacks, and manage it all from one loca
 
 - Launch Claude Code with `claudey-claude`, Codex with `claudey-codex`, or Pi with `claudey-pi`.
 - Run Claudey in the background from a desktop launcher on Windows or macOS.
-- Switch among 36 cloud and local providers from the Admin UI.
+- Switch among 34 cloud and local providers from the Admin UI.
 - Use each coding agent's native model picker.
 - Route Fable, Opus, Sonnet, Haiku, and fallback traffic to different models.
 - Keep streaming, tool use, reasoning, and image input across compatible models.
@@ -137,8 +137,7 @@ claudey-codex exec "hello"
 ## Choose A Provider
 
 1. Open a provider link below for its key, models, or setup instructions.
-2. In the Admin UI, configure the listed setting. For OpenAI, use
-   **Providers → Connected accounts** instead.
+2. In the Admin UI, configure the listed setting.
 3. Search the `MODEL` dropdown and select a model. If the provider cannot list
    models, enter `<provider-id>/<exact-provider-model-id>` manually.
 4. Click **Validate**, then **Apply**.
@@ -146,8 +145,6 @@ claudey-codex exec "hello"
 | Provider | Admin UI setting | Example `MODEL` |
 | --- | --- | --- |
 | [NVIDIA NIM](https://build.nvidia.com/settings/api-keys) | `NVIDIA_NIM_API_KEY` | `nvidia_nim/nvidia/nemotron-3-super-120b-a12b` |
-| [OpenAI / ChatGPT](https://learn.chatgpt.com/docs/auth) | Connect ChatGPT in the Admin UI | `openai/<model-id>` |
-| [Anthropic / Claude](https://claude.ai/) | `ANTHROPIC_AUTH_TOKEN` | `anthropic/claude-sonnet-4-5` |
 | [Azure OpenAI](https://learn.microsoft.com/azure/foundry/openai/how-to/chatgpt) | `AZURE_OPENAI_API_KEY` and `AZURE_OPENAI_BASE_URL` | `azure_openai/<deployment-name>` |
 | [OpenRouter](https://openrouter.ai/keys) | `OPENROUTER_API_KEY` | `open_router/openrouter/free` |
 | [Google AI Studio (Gemini)](https://aistudio.google.com/apikey) | `GEMINI_API_KEY` | `gemini/models/gemini-3.1-flash-lite` |
@@ -184,11 +181,6 @@ claudey-codex exec "hello"
 
 Important provider notes:
 
-- OpenAI uses your ChatGPT subscription rather than an API key. Connect from
-  **Providers → Connected accounts**; browser PKCE is the default and device
-  code is available for headless setups. Claudey stores its own renewable
-  credentials under `~/.claudey/auth/` and leaves Codex login untouched. Restart
-  an already-running agent after connecting to refresh its model picker.
 - Azure OpenAI uses the deployment names from your resource. Set
   `AZURE_OPENAI_BASE_URL` to its complete v1 endpoint, such as
   `https://YOUR-RESOURCE-NAME.openai.azure.com/openai/v1/`, and select a
@@ -549,7 +541,7 @@ Windows PowerShell:
 
 ## Credits
 
-Claudey started as a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar, taken in August 2026 while it was MIT licensed. His proxy core, protocol translation and the Claude Code, Codex and Pi launchers are the foundation everything here runs on. Claudey adds fallback chains and combos, custom providers, a rebuilt Admin UI and more providers. Thank you, Ali.
+Claudey started as a fork of [free-claude-code](https://github.com/Alishahryar1/free-claude-code) by Ali Khokhar, taken in August 2026 while it was MIT licensed. His proxy core, protocol translation and the Claude Code, Codex and Pi launchers are the foundation everything here runs on. Claudey adds fallback chains and combos, custom providers, a rebuilt Admin UI and more providers.
 
 ## License
 

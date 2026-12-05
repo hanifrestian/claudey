@@ -234,7 +234,7 @@ def _create_custom_provider(
     The record's base URL and API key come from the user, so the provider config
     is built directly from the record rather than from the static catalog.
     ``openai`` records reuse the generic ``OpenAIChatProvider`` (the same
-    transport Pecut uses); ``anthropic`` records forward the Anthropic wire
+    transport the built-in OpenAI-compatible profiles use); ``anthropic`` records forward the Anthropic wire
     protocol to the compatible endpoint.
     """
     config = ProviderConfig(

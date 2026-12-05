@@ -702,12 +702,6 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         advanced=True,
     ),
     ConfigFieldSpec(
-        "CLAUDEY_SMOKE_MODEL_PECUT",
-        "Smoke Pecut Model",
-        "smoke",
-        advanced=True,
-    ),
-    ConfigFieldSpec(
         "CLAUDEY_SMOKE_MODEL_FIREWORKS",
         "Smoke Fireworks Model",
         "smoke",

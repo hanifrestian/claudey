@@ -4,7 +4,7 @@
 
 <h1>Claudey</h1>
 
-A local proxy that runs Claude Code, Codex and Pi on 37 model providers, from Gemini to local Ollama.
+A local proxy that runs Claude Code, Codex and Pi on 36 model providers, from Gemini to local Ollama.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
@@ -52,7 +52,7 @@ Use free, paid or local models, chain fallbacks, and manage it all from one loca
 
 - Launch Claude Code with `claudey-claude`, Codex with `claudey-codex`, or Pi with `claudey-pi`.
 - Run Claudey in the background from a desktop launcher on Windows or macOS.
-- Switch among 37 cloud and local providers from the Admin UI.
+- Switch among 36 cloud and local providers from the Admin UI.
 - Use each coding agent's native model picker.
 - Route Fable, Opus, Sonnet, Haiku, and fallback traffic to different models.
 - Keep streaming, tool use, reasoning, and image input across compatible models.
@@ -194,7 +194,6 @@ claudey-codex exec "hello"
 | [Fireworks AI](https://fireworks.ai/account/api-keys) | `FIREWORKS_API_KEY` | `fireworks/accounts/fireworks/models/llama-v3p3-70b-instruct` |
 | [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/) | `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` | `cloudflare/@cf/moonshotai/kimi-k2.6` |
 | [Z.ai](https://z.ai/manage-apikey/apikey-list) | `ZAI_API_KEY` | `zai/glm-5.2` |
-| [Pecut](https://api.pecutopus.web.id/v1) | `PECUT_API_KEY` | `pecut/claude-opus-4-8` |
 | [Ollama Cloud](https://ollama.com/settings/keys) | `OLLAMA_API_KEY` | `ollama_cloud/qwen3-coder:480b` |
 | [Scaleway AI](https://console.scaleway.com/project/iam/api-keys) | `SCALEWAY_API_KEY` | `scaleway/<model-id>` |
 | [Qwen (DashScope)](https://bailian.console.aliyun.com/?tabModel=API-KEY) | `DASHSCOPE_API_KEY` | `qwen/<model-id>` |

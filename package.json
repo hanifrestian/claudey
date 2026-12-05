@@ -4,5 +4,8 @@
   "description": "Development-only: provides @lobehub/icons for scripts/fetch_provider_logos.py.",
   "dependencies": {
     "@lobehub/icons": "^5.15.0"
+  },
+  "overrides": {
+    "katex": "^0.18.10"
   }
 }

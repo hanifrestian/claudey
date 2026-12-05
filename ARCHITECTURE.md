@@ -646,7 +646,7 @@ compatibility layer.
 [config/nim.py](src/claudey/config/nim.py), with
 [config/settings.py](src/claudey/config/settings.py) typing its `nim` field.
 Moving that settings model under `providers/nvidia_nim/` would introduce a
-forbidden `config` → `providers` dependency under the Sprint 0
+forbidden `config` → `providers` dependency under the
 `config: {"core"}` import policy. The protocol-neutral `core` package must not
 own vendor settings either. The provider-specific configuration principle is
 satisfied at the provider boundary: `ProviderConfig` in `providers/base.py`
@@ -1603,6 +1603,5 @@ Update this file when a change adds or meaningfully changes:
 - CI, smoke, or verification strategy.
 
 Docs-only changes to this file do not require a semver bump. Production code
-changes still follow the versioning rules in [AGENTS.md](AGENTS.md) and
-[CLAUDE.md](CLAUDE.md).
+changes still bump the version in `pyproject.toml` (semantic versioning).
 

@@ -40,3 +40,7 @@ my-video/
 
 # Stray package manager lockfiles (npm and uv are canonical)
 pnpm-lock.yaml
+
+# Local agent instructions (kept out of the public repo)
+CLAUDE.md
+AGENTS.md

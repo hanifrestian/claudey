@@ -1,11 +1,9 @@
-"""Pinned retryability matrix for the unified classifier (refactor Sprint 3).
+"""Pinned retryability matrix for the unified failure classifier.
 
-Every exception family appearing in either pre-merge decision table
-(``is_retryable_provider_error`` / the pre-merge stream-recovery classifier) is asserted
-in BOTH execution contexts: the provider-retry context (admission-level
-retries and post-retry classification) and the stream-recovery context.
-The table was written first and passed against the pre-merge code; it pins
-today's decisions, including the deliberate context divergences:
+Every exception family the classifier handles is asserted in BOTH execution
+contexts: the provider-retry context (admission-level retries and post-retry
+classification) and the stream-recovery context. The table pins the current
+decisions, including the deliberate context divergences:
 - the stream context omits the write-family transport variants
   (``httpx.WriteError``, ``httpx.WriteTimeout``, ``httpx.PoolTimeout``,
   ``httpx.ConnectTimeout``) and only recognizes ``httpx.ReadTimeout``;

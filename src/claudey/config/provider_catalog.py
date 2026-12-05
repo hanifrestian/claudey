@@ -49,7 +49,7 @@ SAMBANOVA_DEFAULT_BASE = "https://api.sambanova.ai/v1"
 # Kilo.ai gateway OpenAI-compatible Chat Completions API.
 KILO_DEFAULT_BASE = "https://api.kilo.ai/api/gateway"
 OPENAI_CODEX_DEFAULT_BASE = "https://chatgpt.com/backend-api/codex"
-# Free/cheap OpenAI-compatible gateways (Phase A: free-coding-models ingestion).
+# Free or low-cost OpenAI-compatible gateways.
 SCALEWAY_DEFAULT_BASE = "https://api.scaleway.ai/v1"
 # Alibaba DashScope international OpenAI-compatible layer.
 QWEN_DEFAULT_BASE = "https://dashscope-intl.aliyuncs.com/compatible-mode/v1"
@@ -367,7 +367,7 @@ PROVIDER_CATALOG: dict[str, ProviderDescriptor] = {
         default_base_url=OLLAMA_CLOUD_DEFAULT_BASE,
         proxy_attr="ollama_cloud_proxy",
     ),
-    # === Phase A free OpenAI-compatible gateways ===
+    # Free or low-cost OpenAI-compatible gateways.
     "scaleway": ProviderDescriptor(
         provider_id="scaleway",
         display_name="Scaleway AI",

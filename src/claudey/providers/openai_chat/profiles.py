@@ -381,7 +381,7 @@ OPENAI_CHAT_PROFILES: dict[str, OpenAIChatProfile] = {
         ),
         reasoning_delta_field="reasoning",
     ),
-    # === Phase A free OpenAI-compatible gateways ===
+    # Free or low-cost OpenAI-compatible gateways.
     "scaleway": OpenAIChatProfile(
         _policy(
             "SCALEWAY",

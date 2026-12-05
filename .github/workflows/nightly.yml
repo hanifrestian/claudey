@@ -1,4 +1,4 @@
-# Nightly adversarial batteries (QA-N1): mutation testing + schema fuzzing.
+# Nightly adversarial batteries: mutation testing and schema fuzzing.
 #
 # Informational only — failures are filed in run logs/artifacts and NEVER block
 # merges (every job has continue-on-error: true, and required checks cover only

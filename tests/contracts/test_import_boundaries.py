@@ -47,9 +47,8 @@ FACADE_ONLY_BOUNDARIES = {
     "claudey.core.openai_responses",
     "claudey.messaging.trees",
     "claudey.providers.openai_chat",
-    # Sprint 4 (H2): gemini_family is the neutral family package behind which
-    # no external consumer may reach; only the gemini/vertex public facades
-    # (and the family itself) import it.
+    # gemini_family is the shared package behind the gemini and vertex
+    # facades; only those facades (and the family itself) may import it.
     "claudey.providers.gemini_family",
 }
 

@@ -169,7 +169,7 @@ def _admin_ui_response() -> HTMLResponse:
 
 @router.get("/admin", include_in_schema=False)
 async def admin_page(request: Request):
-    """React admin app — Phase 4 replacement for the retired vanilla admin."""
+    """Serve the React admin app shell (loopback only)."""
     require_loopback_admin(request)
     return _admin_ui_response()
 

@@ -210,7 +210,7 @@ def test_admin_cache_policy_does_not_match_similar_public_paths(monkeypatch, tmp
 
 
 def _react_bundle() -> str:
-    """Read the committed React bundle (Phase 4: the app at /admin)."""
+    """Read the committed React bundle served at /admin."""
     assets = Path("src/claudey/api/admin_static/admin_ui_dist/assets")
     bundles = sorted(assets.glob("index-*.js"))
     assert bundles, "admin-ui build must be committed"

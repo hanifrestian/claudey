@@ -1,6 +1,7 @@
 # Branch protection: require every status check this workflow reports, for example:
 #   Ban suppressions and legacy annotations
 #   ruff-format, ruff-check, ty, pytest
+#   Admin UI build matches committed bundle
 # GitHub may prefix with the workflow name (e.g. "CI / ruff-format"); use the names the branch protection UI offers after a run.
 
 name: CI
@@ -77,3 +78,46 @@ jobs:
 
       - name: Run
         run: ${{ matrix.run }}
+
+  admin-ui:
+    name: Admin UI build matches committed bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: src/claudey/api/admin_static/admin-ui
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.ref }}
+          repository: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Install Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/claudey/api/admin_static/admin-ui/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Build
+        run: npm run build
+
+      - name: Fail if the committed bundle is out of date
+        run: |
+          if ! git diff --exit-code -- ../admin_ui_dist || [ -n "$(git status --porcelain -- ../admin_ui_dist)" ]; then
+            echo "::error::admin_ui_dist does not match the admin-ui source. Run npm run build in src/claudey/api/admin_static/admin-ui and commit the result."
+            exit 1
+          fi

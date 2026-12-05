@@ -529,7 +529,7 @@ def test_install_sh_creates_native_macos_app_and_desktop_link(
     icon = app / "Contents" / "Resources" / "AppIcon.icns"
     desktop_link = posix_harness.root / "home" / "Desktop" / "Claudey.app"
     assert owner_file.read_text(encoding="utf-8").strip() == (
-        "io.github.vzfghc.claudey"
+        "io.github.hanifrestian.claudey"
     )
     plist_text = plist.read_text(encoding="utf-8")
     assert "<key>CFBundleIconFile</key>" in plist_text

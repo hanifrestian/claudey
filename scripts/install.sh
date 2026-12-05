@@ -8,7 +8,7 @@ CLAUDE_INSTALL_URL="https://claude.ai/install.sh"
 CODEX_INSTALL_URL="https://chatgpt.com/codex/install.sh"
 PI_INSTALL_URL="https://pi.dev/install.sh"
 UV_INSTALL_URL="https://astral.sh/uv/install.sh"
-CLAUDEY_MACOS_BUNDLE_ID="io.github.vzfghc.claudey"
+CLAUDEY_MACOS_BUNDLE_ID="io.github.hanifrestian.claudey"
 CLAUDEY_MACOS_OWNER_FILE=".claudey-owner"
 # Include retired entry points so updates reject older Claudey processes before replacement.
 CLAUDEY_COMMANDS="claudey-desktop claudey-server claudey-claude claudey-codex claudey-pi claudey-init claudey"
@@ -703,7 +703,7 @@ install_macos_desktop_app() {
     <key>CFBundleExecutable</key>
     <string>claudey-desktop</string>
     <key>CFBundleIdentifier</key>
-    <string>io.github.vzfghc.claudey</string>
+    <string>io.github.hanifrestian.claudey</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleName</key>

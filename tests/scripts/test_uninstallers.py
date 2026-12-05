@@ -198,7 +198,7 @@ printf '%s\n' "$FAKE_UNAME"
     contents = app / "Contents"
     contents.mkdir(parents=True)
     (contents / ".claudey-owner").write_text(
-        "io.github.vzfghc.claudey\n",
+        "io.github.hanifrestian.claudey\n",
         encoding="utf-8",
     )
     desktop = home / "Desktop"
@@ -293,6 +293,23 @@ def test_uninstall_sh_preserves_unrelated_macos_desktop_link(
     assert result.returncode == 0, result.stderr
     assert "non-Claudey link" in result.stdout
     assert desktop_link.readlink() == unrelated
+
+
+def test_uninstall_sh_removes_macos_app_installed_under_previous_bundle_id(
+    posix_uninstall_harness: PosixUninstallHarness,
+) -> None:
+    app = posix_uninstall_harness.home / "Applications" / "Claudey.app"
+    (app / "Contents" / ".claudey-owner").write_text(
+        "io.github.vzfghc.claudey\n",
+        encoding="utf-8",
+    )
+    desktop_link = posix_uninstall_harness.home / "Desktop" / "Claudey.app"
+
+    result = posix_uninstall_harness.run()
+
+    assert result.returncode == 0, result.stderr
+    assert not app.exists()
+    assert not desktop_link.is_symlink()
 
 
 def test_uninstall_sh_preserves_unowned_macos_app_bundle(

@@ -3,7 +3,10 @@ set -eu
 
 PACKAGE_NAME="claudey"
 CLAUDEY_HOME_DIRNAME=".claudey"
-CLAUDEY_MACOS_BUNDLE_ID="io.github.vzfghc.claudey"
+CLAUDEY_MACOS_BUNDLE_ID="io.github.hanifrestian.claudey"
+# Compatibility: installs made before the bundle id moved to the hanifrestian
+# owner wrote this id to the owner file; still recognise them so they uninstall.
+CLAUDEY_MACOS_PREVIOUS_BUNDLE_ID="io.github.vzfghc.claudey"
 CLAUDEY_MACOS_OWNER_FILE=".claudey-owner"
 # Include retired entry points so older installations are fully stopped and removed.
 CLAUDEY_COMMANDS="claudey-desktop claudey-server claudey-claude claudey-codex claudey-pi claudey-init claudey"
@@ -226,8 +229,10 @@ macos_app_is_claudey_owned() {
     owner_file="$app_dir/Contents/$CLAUDEY_MACOS_OWNER_FILE"
     [ -d "$app_dir" ] &&
         [ ! -L "$app_dir" ] &&
-        [ -f "$owner_file" ] &&
-        [ "$(cat "$owner_file")" = "$CLAUDEY_MACOS_BUNDLE_ID" ]
+        [ -f "$owner_file" ] || return 1
+    owner_id=$(cat "$owner_file")
+    [ "$owner_id" = "$CLAUDEY_MACOS_BUNDLE_ID" ] ||
+        [ "$owner_id" = "$CLAUDEY_MACOS_PREVIOUS_BUNDLE_ID" ]
 }
 
 remove_macos_desktop_app() {

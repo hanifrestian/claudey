@@ -20,8 +20,9 @@ const buttonVariants = cva(
           "bg-transparent text-heat border border-heat/60 hover:border-heat hover:text-heat-focus",
         // button-store-hero — larger primary, weight 300 (apple button-large).
         hero: "bg-heat text-white hover:bg-heat-focus text-[18px] font-light shadow-card",
-        // button-dark-utility — ink fill, sm radius.
-        utility: "bg-ink text-white hover:bg-heat rounded-sm text-[14px]",
+        // button-dark-utility: ink fill, sm radius. Text uses the canvas colour so
+        // it stays visible when dark mode flips ink to white.
+        utility: "bg-ink text-canvas hover:bg-heat hover:text-white rounded-sm text-[14px]",
         // button-pearl-capsule — near-white fill, md radius, soft ring not line.
         pearl:
           "bg-pearl text-ink-muted-48 rounded-md ring-3 ring-divider-soft hover:text-ink",

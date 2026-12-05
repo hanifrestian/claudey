@@ -165,11 +165,14 @@ class HeuristicToolParser:
                         filtered_output_parts.append(buffer[:idx])
                         buffer = buffer[idx:]
                     finished_tool_call = True
-                elif len(buffer) > 0 and not buffer.strip().startswith("<"):
-                    if "<parameter=" not in buffer:
-                        filtered_output_parts.append(buffer)
-                        buffer = ""
-                        finished_tool_call = True
+                elif (
+                    len(buffer) > 0
+                    and not buffer.strip().startswith("<")
+                    and "<parameter=" not in buffer
+                ):
+                    filtered_output_parts.append(buffer)
+                    buffer = ""
+                    finished_tool_call = True
 
                 if finished_tool_call:
                     detected_tools.append(

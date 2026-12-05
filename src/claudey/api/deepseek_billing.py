@@ -487,7 +487,7 @@ def billing_payload(home: Path | None = None) -> dict[str, Any]:
             balance_usd_value = balance["total_balance"]
             balance_currency = balance["currency"]
 
-    days = [
+    days: list[dict[str, Any]] = [
         {
             "date": date,
             "tokens": values["tokens"],

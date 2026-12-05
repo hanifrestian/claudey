@@ -3,7 +3,7 @@ import os
 import shutil
 import subprocess
 import threading
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -207,7 +207,7 @@ def test_claude_cli_provider_error_e2e(
 
 
 @contextmanager
-def _deliberately_failing_openai_provider() -> Iterator[tuple[str, list[str]]]:
+def _deliberately_failing_openai_provider() -> Generator[tuple[str, list[str]]]:
     provider_requests: list[str] = []
 
     class Handler(BaseHTTPRequestHandler):

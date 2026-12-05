@@ -4,9 +4,9 @@ import { useMemo } from "react";
 import { formatUsd } from "@/lib/utils";
 
 /**
- * Sidebar budget widget (preserved). The fade during collapse is driven by
- * the Sidebar's --sidebar-budget-opacity var; the widget itself is static.
- * "Stat" click → usage view via form + navigate callback.
+ * Sidebar budget widget: this month's spend against the monthly limit from
+ * /admin/api/dashboard. Hidden when the limit is 0. The Sidebar fades it during
+ * collapse through --sidebar-budget-opacity; clicking the figure opens Usage.
  */
 
 interface SidebarBudgetProps {
@@ -73,12 +73,9 @@ export function SidebarBudget({
         />
       </div>
 
-      <div className="flex items-center justify-between gap-3 text-[14px] leading-tight">
-        <span className="text-ink-muted-48" data-sidebar-budget-reset>
-          Resets {resetLabel}
-        </span>
-        <span className="shrink-0 font-normal text-heat">Upgrade</span>
-      </div>
+      <p className="text-[14px] leading-tight text-ink-muted-48" data-sidebar-budget-reset>
+        Resets {resetLabel}
+      </p>
     </div>
   );
 }

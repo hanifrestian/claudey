@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="assets/icons/claudey-icon.webp" alt="Claudey" width="120" height="120">
+<img src="assets/icons/claudey-icon.webp" alt="Claudey app icon" width="96" height="96">
 
 <h1>Claudey</h1>
 
-Use Claude Code, Codex, Pi, or their IDE extensions through your own provider-backed proxy.
+A local proxy that runs Claude Code, Codex and Pi on 37 model providers, from Gemini to local Ollama.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](https://opensource.org/licenses/MIT)
 [![Python 3.14](https://img.shields.io/badge/python-3.14-3776ab.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/downloads/)
@@ -14,10 +14,16 @@ Use Claude Code, Codex, Pi, or their IDE extensions through your own provider-ba
 [![Code style: Ruff](https://img.shields.io/badge/code%20formatting-ruff-f5a623.svg?style=for-the-badge)](https://github.com/astral-sh/ruff)
 [![Logging: Loguru](https://img.shields.io/badge/logging-loguru-4ecdc4.svg?style=for-the-badge)](https://github.com/Delgan/loguru)
 
-Run your coding agents with free, paid, or local models. Choose and validate providers from one local Admin UI.
+Use free, paid or local models, chain fallbacks, and manage it all from one local Admin UI.
 
 [Quick Start](#quick-start) · [Providers](#choose-a-provider) · [Clients](#connect-your-client) · [Integrations](#optional-integrations) · [Manage](#manage-your-installation)
 
+</div>
+
+<div align="center">
+  <img src="assets/admin-page.png" alt="Claudey Admin UI Providers page with four providers configured" width="800">
+  <p><em>The Admin UI. Add a key, test it, then pick models and fallbacks.</em></p>
+  <p>Why and how it was built: <a href="https://hanif.rest/projects/claudey">the Claudey case study</a>.</p>
 </div>
 
 <div align="center">
@@ -117,13 +123,9 @@ Use the port shown in your terminal if it differs from `8090`.
 
 1. Create an API key at [build.nvidia.com/settings/api-keys](https://build.nvidia.com/settings/api-keys).
 2. Open the Admin UI URL from the server log.
-3. Paste the key into `NVIDIA_NIM_API_KEY`.
-4. Leave `MODEL` on the default `nvidia_nim/nvidia/nemotron-3-super-120b-a12b`, or search the model dropdown and select another model.
+3. In **Providers**, click **Configure** on NVIDIA NIM, paste the key and click **Save key**. Click **Test** to check that the key lists models.
+4. In **Model Config**, leave **Model** on the default `nvidia_nim/nvidia/nemotron-3-super-120b-a12b`, or search the dropdown and select another model.
 5. Click **Validate**, then **Apply**.
-
-<div align="center">
-  <img src="assets/admin-page.png" alt="Local admin UI for proxy settings" width="700">
-</div>
 
 ### 4. Run Your Coding Agent
 
@@ -258,13 +260,13 @@ Use the tag shown by `ollama list` with the `ollama/` prefix. `OLLAMA_BASE_URL` 
 
 ### Optional Model-Tier Routing
 
-`MODEL` — `GLOBAL_FALLBACK_MODEL` — is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to override an individual Claude Code tier; select **None** to use `MODEL`. `GLOBAL_FALLBACK_MODEL` is always appended last to every tier chain.
+`MODEL` (`GLOBAL_FALLBACK_MODEL`) is the fallback for every request. Select a model for `MODEL_FABLE`, `MODEL_OPUS`, `MODEL_SONNET`, or `MODEL_HAIKU` to override an individual Claude Code tier; select **None** to use `MODEL`. `GLOBAL_FALLBACK_MODEL` is always appended last to every tier chain.
 
 For example, route Opus to `nvidia_nim/nvidia/nemotron-3-super-120b-a12b`, Sonnet to `open_router/openrouter/free`, Haiku to `lmstudio/qwen3.5-coder`, and keep `MODEL` on `zai/glm-5.2`.
 
 #### Fallback chains and combos
 
-A tier can hold an **ordered fallback chain** — a comma-separated list of `provider/model` references tried in order. The first healthy node serves; if it exhausts with a *retryable* runtime failure (rate limit, overload, timeout, upstream, unavailable) **before any content is sent**, the gateway advances to the next node. Auth, permission, invalid-request, and context-window failures never fall back — they surface immediately.
+A tier can hold an **ordered fallback chain**: a comma-separated list of `provider/model` references tried in order. The first healthy node serves; if it exhausts with a *retryable* runtime failure (rate limit, overload, timeout, upstream, unavailable) **before any content is sent**, the gateway advances to the next node. Auth, permission, invalid-request, and context-window failures never fall back; they surface immediately.
 
 ```env
 MODEL_OPUS="routeway/meta-llama/llama-3.1-70b,novita/deepseek/deepseek-r1"
@@ -273,10 +275,15 @@ MODEL_OPUS="routeway/meta-llama/llama-3.1-70b,novita/deepseek/deepseek-r1"
 Long or shared chains can be saved as **combos** and referenced from any tier:
 
 ```env
-MODEL_OPUS="@combo:flagship"
+MODEL_OPUS="@combo:combo_flagship"
 ```
 
-Manage combos in the **Admin UI → Providers → Fallback combos** panel: group models into an ordered chain, toggle each node's `enabled` and `priority` (lower priority is tried first), then reference the combo by id from a tier setting — with immediate effect, no restart. Combos are routing metadata only; no credentials are ever stored there.
+Manage combos in the **Admin UI → Providers → Fallback Combos** panel: group models into an ordered chain, toggle each node's `enabled` and `priority` (lower priority is tried first), then copy the combo's `@combo:<id>` token into a tier setting. Combo ids take the form `combo_<name>`, so a combo named "Flagship" is `@combo:combo_flagship`. Changes take effect immediately, with no restart. Combos are routing metadata only; no credentials are ever stored there.
+
+<div align="center">
+  <img src="assets/admin-combos.png" alt="Admin UI Fallback Combos panel with a three-node chain" width="700">
+  <p><em>A three-node fallback combo in the Providers view.</em></p>
+</div>
 
 Failover is health-aware: providers marked down, currently in recovery, or locked out for a failing model are skipped, and the last-known-good path for a chain is preferred on subsequent requests.
 
@@ -332,7 +339,7 @@ Match the port and authentication token to the Admin UI, then reload the extensi
 
 Start Claudey, then add its provider and generated model catalog to your user-level Codex configuration.
 
-**Windows** — edit `%USERPROFILE%\.codex\config.toml` and replace `YOUR_USERNAME`:
+**Windows**: edit `%USERPROFILE%\.codex\config.toml` and replace `YOUR_USERNAME`:
 
 ```toml
 model_provider = "claudey"
@@ -346,7 +353,7 @@ http_headers = { Authorization = "Bearer claudey" }
 wire_api = "responses"
 ```
 
-**macOS** — edit `~/.codex/config.toml` and replace `YOUR_USERNAME`:
+**macOS**: edit `~/.codex/config.toml` and replace `YOUR_USERNAME`:
 
 ```toml
 model_provider = "claudey"

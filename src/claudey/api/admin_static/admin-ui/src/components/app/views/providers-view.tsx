@@ -160,9 +160,9 @@ export function ProvidersView() {
     setKeyDialogProvider(providerName);
   };
 
-  const remoteAndLocal = providers.filter(
-    (p) => p.kind !== "connected_account" && p.kind !== "custom",
-  );
+  // Built-in API-key and local providers. Connected accounts (ChatGPT and
+  // Claude login) are not configured from this view, so they are not counted.
+  const builtIn = providers.filter((p) => p.kind === "remote" || p.kind === "local");
   const custom = providers.filter((p) => p.kind === "custom");
 
   return (
@@ -186,10 +186,10 @@ export function ProvidersView() {
         {/* Providers — Apple grouped-list */}
         <section>
           <SectionHead>
-            {remoteAndLocal.length} provider{remoteAndLocal.length === 1 ? "" : "s"}
+            {builtIn.length} built-in provider{builtIn.length === 1 ? "" : "s"}
           </SectionHead>
           <LineGroup>
-            {remoteAndLocal.map((provider) => {
+            {builtIn.map((provider) => {
               const primaryKey = provider.configuration?.split(" + ")[0]?.trim();
               const primaryField = primaryKey ? fieldByKey(primaryKey) : undefined;
               return (

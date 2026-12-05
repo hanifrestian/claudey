@@ -14,8 +14,7 @@ interface ConfigActionBarProps {
 }
 
 /**
- * ConfigActionBar — sticky bottom bar with dirty count, validate, apply, restart.
- * Mirrors the vanilla admin's #actionBar / #dirtyState / #applyButton / #restartButton.
+ * ConfigActionBar: sticky bottom bar with dirty count, validate, apply, restart.
  * Per design-system.md: heat primary for apply, secondary-pill for validate,
  * dark-utility for restart; pill radius for actions.
  */

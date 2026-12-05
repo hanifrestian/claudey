@@ -1,5 +1,5 @@
-// Vite build → dist/, then copies dist/* into ../admin_ui_dist (committed,
-// served offline by admin_routes.py at /admin/ui). Run via `npm run build`.
+// Runs after `vite build`: copies dist/* into ../admin_ui_dist, the committed
+// bundle that admin_routes.py serves offline at /admin. Run via `npm run build`.
 import { cpSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";

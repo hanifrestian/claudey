@@ -1,12 +1,12 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
-/** Tailwind class merge — shadcn/magicui `cn` helper. */
+/** Merge Tailwind class names, letting later classes win conflicts. */
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/** @returns the last settled value after a width fade threshold. */
+/** Clamp a number into the inclusive range [min, max]. */
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }

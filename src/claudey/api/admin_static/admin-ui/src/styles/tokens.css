@@ -1,18 +1,18 @@
 /* ==========================================================================
-   claudey design tokens — CSS custom properties.
-   Source of truth: docs/design-system.md (Apple × Firecrawl merge).
-   These vars are referenced from the Tailwind v4 @theme in globals.css and
-   directly by preserved choreography (sidebar tween, hero ripple).
+   claudey design tokens as CSS custom properties.
+   Source of truth: docs/design-system.md.
+   Referenced from the Tailwind v4 @theme in globals.css and directly by the
+   sidebar tween and the usage hero ripple.
    ========================================================================== */
 
 :root {
-  /* Heat — the ONE interactive accent (#ff4d00 replaces apple blue + firecrawl main) */
+  /* Heat: the one interactive accent */
   --heat: #ff4d00;
-  --heat-focus: #ff6a2b; /* brighter sibling → focus ring (apple primary-focus mirror) */
-  --heat-on-dark: #ff7a3d; /* inline links on dark tiles (apple primary-on-dark mirror) */
-  --heat-soft: #ffaa40; /* beam gradient stop / warm highlights */
+  --heat-focus: #ff6a2b; /* brighter sibling for the focus ring */
+  --heat-on-dark: #ff7a3d; /* inline links on dark tiles */
+  --heat-soft: #ffaa40; /* warm highlights and chart stops */
 
-  /* Surfaces (apple) */
+  /* Surfaces */
   --canvas: #ffffff;
   --parchment: #f5f5f7;
   --pearl: #fafafc;
@@ -21,7 +21,7 @@
   --tile-3: #252527;
   --surface-black: #000000;
 
-  /* Text (apple) */
+  /* Text */
   --ink: #1d1d1f;
   --ink-muted-48: #7a7a7a;
   --body-muted-dark: #cccccc;
@@ -30,22 +30,19 @@
   --divider-soft: rgba(0, 0, 0, 0.04);
   --hairline: #e0e0e0;
 
-  /* Semantic status (firecrawl accents, never interactive chrome) */
+  /* Semantic status (never interactive chrome) */
   --success: #42c366;
   --warn: #ecb730;
   --danger: #eb3424;
   --info-aux: #9061ff;
 
-  /* Legacy admin alias remap → new tokens */
-  --muted: var(--ink-muted-48);
-
-  /* Typography (apple scale, font stacks) */
+  /* Font stacks */
   --font-display: "SF Pro Display", Inter, system-ui, -apple-system, sans-serif;
   --font-body: "SF Pro Text", Inter, system-ui, -apple-system, sans-serif;
   --font-mono: "Geist Mono", "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* shadcn-primitive aliases → claudey tokens (keeps heat the single accent;
-     used only by ported shadcn chart.tsx / bar-list.tsx, not product chrome) */
+  /* shadcn primitive aliases mapped onto claudey tokens (heat stays the single
+     accent). Used by shadcn chart.tsx and bar-list.tsx, not product chrome. */
   --background: var(--canvas);
   --foreground: var(--ink);
   --card-foreground: var(--ink);
@@ -54,21 +51,21 @@
   --primary: var(--heat);
   --primary-foreground: #ffffff;
   --border: var(--hairline);
-  /* chart palette — heat family so any chart reads warm, never stock shadcn */
+  /* chart palette: heat family so every chart reads warm */
   --chart-1: var(--heat);
   --chart-2: var(--heat);
   --chart-3: var(--heat-focus);
   --chart-4: var(--heat-soft);
   --chart-5: var(--heat);
 
-  /* Elevation — exactly one soft tool-surface card shadow (2-step ramp) */
+  /* Elevation: one soft card shadow and one float shadow */
   --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.05);
   --shadow-float: 0 4px 12px -2px rgba(0, 0, 0, 0.08), 0 2px 6px -1px rgba(0, 0, 0, 0.05);
 
-  /* Motion — durations are n×50ms; default ease cubic-bezier(0.25,0.1,0.25,1) */
+  /* Motion: durations are multiples of 50ms */
   --ease-default: cubic-bezier(0.25, 0.1, 0.25, 1);
 
-  /* Sidebar (preserved choreography) */
+  /* Sidebar width, written by the sidebar tween */
   --sidebar-w: 256px;
 }
 
@@ -79,7 +76,6 @@
   --pearl: #2a2a2c;
   --ink: #ffffff;
   --ink-muted-48: #cccccc;
-  --muted: #cccccc;
   --hairline: #3a3a3d;
   --divider-soft: rgba(255, 255, 255, 0.08);
 

@@ -14,9 +14,8 @@ interface ConfigSectionProps {
 }
 
 /**
- * ConfigSection — renders a settings section with its fields.
- * Advanced fields are hidden behind a "Show advanced" toggle,
- * mirroring the vanilla admin's .show-advanced pattern.
+ * ConfigSection: renders a settings section with its fields.
+ * Advanced fields are hidden behind a "Show advanced" toggle.
  * Per design-system.md: section heading uses display-md (34/600/-0.374px),
  * description in caption (14/400) muted ink.
  */

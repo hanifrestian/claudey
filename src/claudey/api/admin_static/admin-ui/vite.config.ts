@@ -19,8 +19,7 @@ export default defineConfig({
     sourcemap: false,
     target: "es2020",
   },
-  // Phase 4: the React app now IS /admin (retired vanilla). All emitted asset
-  // URLs are absolute against this base so the entry works with or without a
-  // trailing slash.
+  // The app is served at /admin. Emitted asset URLs are absolute against this
+  // base so the entry works with or without a trailing slash.
   base: "/admin/",
 });

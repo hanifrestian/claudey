@@ -1,8 +1,8 @@
 import type { ConfigField } from "@/api/types";
 
 /**
- * Shared config-form helpers. Mirrors the vanilla admin behavior exactly so the
- * wire payloads are byte-identical to what the server validated against.
+ * Shared config-form helpers. They shape values exactly as the server's config
+ * validator expects them on the wire.
  */
 
 /** The server's mask for configured secrets (src/claudey/config/admin/values.py). */

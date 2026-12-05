@@ -107,7 +107,6 @@ export function UsageView() {
           </div>
         </div>
 
-        {/* Preserved hero */}
         <UsageHero
           payload={payload as UsagePayload}
           billing={payload.billing as BillingPayload | undefined}

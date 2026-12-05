@@ -26,7 +26,7 @@ const badgeVariants = cva(
         warn: "border-transparent bg-warn/15 text-warn",
         danger: "border-transparent bg-danger/12 text-danger",
         info: "border-transparent bg-info/12 text-info",
-        // dark tile badge (used inside the beam / on tile surfaces)
+        // for dark tile surfaces
         tile: "border-white/15 bg-white/10 text-white",
       },
     },

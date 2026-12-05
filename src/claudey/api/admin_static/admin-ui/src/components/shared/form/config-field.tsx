@@ -21,9 +21,8 @@ interface ConfigFieldProps {
 }
 
 /**
- * Render a single config field with the correct input type.
- * Mirrors the vanilla admin's renderField so wire payloads stay
- * byte-identical. Design tokens apply the Apple grammar per design-system.md.
+ * Render a single config field with the correct input type. Values go through
+ * wireValue so the payload matches what the server validates.
  */
 export function ConfigFieldRow({ field, value, onChange, onReset, isDirty }: ConfigFieldProps) {
   const handleChange = (next: string) => onChange(wireValue(field, next));

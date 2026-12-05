@@ -14,8 +14,8 @@ import { useJson } from "@/hooks/use-json";
 import { deleteCombo } from "@/api/client";
 import type { Combo, ConfigField, ConfigPayload } from "@/api/types";
 
-/** Apple grouped-list shell: one rounded hairline container, rows divided by
- *  1px lines. Replaces the boxed-card grid (docs/design-system.md §5, §10). */
+/** Grouped-list shell: one rounded hairline container, rows divided by 1px
+ *  lines (docs/design-system.md). */
 function LineGroup({ children }: { children: React.ReactNode }) {
   return (
     <div className="divide-y divide-hairline overflow-hidden rounded-lg border border-hairline bg-canvas">
@@ -38,8 +38,8 @@ interface ComboRowProps {
   onDelete: () => void;
 }
 
-/** ComboRow — same Apple settings line grammar as ProviderRow: name · enabled
- *  badge · node-chain summary · Copy/Edit/Delete actions. */
+/** ComboRow: same settings-row layout as ProviderRow. Name, enabled badge,
+ *  node-chain summary and Copy/Edit/Delete actions. */
 function ComboRow({ combo, onEdit, onDelete }: ComboRowProps) {
   const chain = combo.nodes
     .filter((node) => node.enabled)
@@ -160,9 +160,9 @@ export function ProvidersView() {
     setKeyDialogProvider(providerName);
   };
 
-  const remoteAndLocal = providers.filter(
-    (p) => p.kind !== "connected_account" && p.kind !== "custom",
-  );
+  // Built-in API-key and local providers. Connected accounts (ChatGPT and
+  // Claude login) are not configured from this view, so they are not counted.
+  const builtIn = providers.filter((p) => p.kind === "remote" || p.kind === "local");
   const custom = providers.filter((p) => p.kind === "custom");
 
   return (
@@ -183,13 +183,12 @@ export function ProvidersView() {
           </Button>
         </div>
 
-        {/* Providers — Apple grouped-list */}
         <section>
           <SectionHead>
-            {remoteAndLocal.length} provider{remoteAndLocal.length === 1 ? "" : "s"}
+            {builtIn.length} built-in provider{builtIn.length === 1 ? "" : "s"}
           </SectionHead>
           <LineGroup>
-            {remoteAndLocal.map((provider) => {
+            {builtIn.map((provider) => {
               const primaryKey = provider.configuration?.split(" + ")[0]?.trim();
               const primaryField = primaryKey ? fieldByKey(primaryKey) : undefined;
               return (

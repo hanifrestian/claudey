@@ -1,6 +1,8 @@
 {
+  "name": "claudey",
+  "private": true,
+  "description": "Development-only: provides @lobehub/icons for scripts/fetch_provider_logos.py.",
   "dependencies": {
-    "@lobehub/icons": "^5.15.0",
-    "@remixicon/react": "^4.9.0"
+    "@lobehub/icons": "^5.15.0"
   }
 }

@@ -2,8 +2,7 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 
 /**
  * Subscribes to `prefers-reduced-motion` (SSR-safe via getServerSnapshot).
- * All decorative loops in the admin UI must gate behind this — same rule
- * the vanilla admin-animations.js layer enforced.
+ * All decorative loops in the admin UI must gate behind this.
  */
 export function useReducedMotion(): boolean {
   const subscribe = useCallback((callback: () => void) => {

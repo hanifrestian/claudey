@@ -1,30 +1,18 @@
 import * as React from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import {
-  BarChart3,
-  Boxes,
-  MessageSquareText,
-  PanelLeftClose,
-  PanelLeftOpen,
-  SlidersHorizontal,
-} from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { useReducedMotion, useStoredFlag } from "@/hooks/use-reduced-motion";
 import claudeyIcon from "@/assets/claudey-icon.webp";
 
-/* ============================================================================
-   PRESERVED CHOREOGRAPHY — do not redesign.
-   Ported from admin-animations.js + admin.css (v5.26.0). The exact curves,
-   thresholds, and glide model are the acceptance test:
-   - collapse 350ms / expand 220ms, easeOutQuint, per-frame rAF inline writes
-   - label/budget fade ends at 120px / 170px of sidebar width
-   - nav pill glide: easeOutQuart 160ms, sine scale dip ANCHORED TO TRAVEL
-     progress (PILL_DIP 0.07), retarget-safe (never restarts from 0)
-   - snap mode under prefers-reduced-motion and max-width: 900px
-   - aria-expanded on toggle, aria-hidden on pills
-   - localStorage key claudey.sidebar.collapsed
-   ============================================================================ */
+/* Sidebar motion. Collapse takes 350ms and expand 220ms (easeOutQuint), driven
+   by per-frame rAF writes so labels and the budget fade with the width (labels
+   end at 120px, the budget at 170px). The nav pills glide with easeOutQuart over
+   160ms and dip in scale along their travel (PILL_DIP), and a retarget mid-glide
+   continues from where the pill is. Under prefers-reduced-motion, and at 900px
+   and below, everything snaps. The collapsed state persists in localStorage
+   under claudey.sidebar.collapsed. */
 
 const SIDEBAR_W = {
   expanded: 256,
@@ -60,30 +48,23 @@ export interface SidebarItem {
   icon: React.ReactNode;
 }
 
-const DEFAULT_ITEMS: SidebarItem[] = [
-  { id: "usage", label: "Usage", icon: <BarChart3 size={18} strokeWidth={2} /> },
-  { id: "providers", label: "Providers", icon: <Boxes size={18} strokeWidth={2} /> },
-  { id: "model_config", label: "Model Config", icon: <SlidersHorizontal size={18} strokeWidth={2} /> },
-  { id: "messaging", label: "Messaging", icon: <MessageSquareText size={18} strokeWidth={2} /> },
-];
-
 interface SidebarProps {
-  items?: SidebarItem[];
+  items: SidebarItem[];
   activeId?: string;
   onNavigate: (id: string) => void;
-  /** optional footer widget — e.g. the sidebar budget (kept as a slot) */
+  /** Optional footer widget, such as the sidebar budget. */
   footer?: React.ReactNode;
 }
 
-export function Sidebar({ items = DEFAULT_ITEMS, activeId, onNavigate, footer }: SidebarProps) {
+export function Sidebar({ items, activeId, onNavigate, footer }: SidebarProps) {
   const reducedMotion = useReducedMotion();
   const [collapsed, setCollapsed] = useStoredFlag("claudey.sidebar.collapsed", false);
   const sidebarRef = useRef<HTMLElement | null>(null);
   const tweenId = useRef<number | null>(null);
   const tweenTarget = useRef<boolean | null>(null);
 
-  // Pills: active (heat) + hover (grey), both absolutely positioned and
-  // sliding between items. Pill state mirrors the vanilla module.
+  // Pills: active (heat) and hover (grey), both absolutely positioned and
+  // sliding between items.
   const navRef = useRef<HTMLElement | null>(null);
   const activePillRef = useRef<HTMLDivElement | null>(null);
   const hoverPillRef = useRef<HTMLDivElement | null>(null);
@@ -206,7 +187,7 @@ export function Sidebar({ items = DEFAULT_ITEMS, activeId, onNavigate, footer }:
     tween(next);
   }, [collapsed, reducedMotion, setCollapsed, snap, tween]);
 
-  // Mirror the persisted state into the DOM on mount / desktop breakpoint change.
+  // Apply the persisted state to the DOM on mount and on breakpoint change.
   useEffect(() => {
     document.body.classList.toggle("sidebar-collapsed", collapsed);
     if (reducedMotion || !isDesktop()) snap(collapsed);
@@ -361,6 +342,7 @@ export function Sidebar({ items = DEFAULT_ITEMS, activeId, onNavigate, footer }:
 
   return (
     <aside
+      id="sectionNav"
       ref={sidebarRef}
       className={cn(
         "relative z-20 flex h-full flex-col border-r border-hairline bg-canvas transition-none",

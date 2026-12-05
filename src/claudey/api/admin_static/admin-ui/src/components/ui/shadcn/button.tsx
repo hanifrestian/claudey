@@ -4,9 +4,9 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
- * Claudey Button — the five Apple grammars with heat substituted for blue.
- * Preserved Apple rules: `transform: scale(0.95)` press, 2px heat-focus ring,
- * pill radius for action signals, no decorative shadows on buttons.
+ * Claudey Button: six variants with heat as the only accent. A slight scale on
+ * press, a 2px heat-focus ring, pill radius for actions, and no decorative
+ * shadows beyond the card shadow on primary actions.
  */
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill font-body font-normal select-none transition-[background-color,color,border-color,box-shadow,transform] duration-200 ease-default focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-heat-focus disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 active:scale-[0.98]",
@@ -18,10 +18,11 @@ const buttonVariants = cva(
         // button-secondary-pill — ghost pill with the single accent.
         secondary:
           "bg-transparent text-heat border border-heat/60 hover:border-heat hover:text-heat-focus",
-        // button-store-hero — larger primary, weight 300 (apple button-large).
+        // button-store-hero: larger primary, weight 300.
         hero: "bg-heat text-white hover:bg-heat-focus text-[18px] font-light shadow-card",
-        // button-dark-utility — ink fill, sm radius.
-        utility: "bg-ink text-white hover:bg-heat rounded-sm text-[14px]",
+        // button-dark-utility: ink fill, sm radius. Text uses the canvas colour so
+        // it stays visible when dark mode flips ink to white.
+        utility: "bg-ink text-canvas hover:bg-heat hover:text-white rounded-sm text-[14px]",
         // button-pearl-capsule — near-white fill, md radius, soft ring not line.
         pearl:
           "bg-pearl text-ink-muted-48 rounded-md ring-3 ring-divider-soft hover:text-ink",

@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 
 /**
- * Count-up animation toward a target number. Mirrors the vanilla
- * admin count-up tick. Gated behind prefers-reduced-motion (final value
- * rendered instantly).
+ * Count-up animation toward a target number. Gated behind
+ * prefers-reduced-motion (final value rendered instantly).
  */
 export function useCountUp(target: number, durationMs = 1500, disabled = false): number {
   const [value, setValue] = useState(disabled ? target : 0);

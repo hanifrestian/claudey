@@ -7,11 +7,10 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import type { BillingPayload, Period, UsagePayload } from "@/api/types";
 
 /**
- * PRESERVED — the total-token hero.
- * Concentric ripple rings (8 circles, size 140+i*70, opacity
- * max(0.08, 0.4-i*0.045), delay i*0.06s, 3.2s cubic-bezier(0.4,0,0.2,1),
- * scale 1→0.78→1) + period tabs with sliding pill + count-up + cost row.
- * Acceptance test is the ring math and the period/toggle behavior, not restyling.
+ * The total-token hero: concentric ripple rings (8 circles, size 140+i*70,
+ * opacity max(0.08, 0.4-i*0.045), delay i*0.06s, 3.2s cubic-bezier(0.4,0,0.2,1),
+ * scale 1 to 0.78 and back), period tabs with a sliding pill, a count-up total
+ * and a cost row.
  */
 
 const USAGE_PERIODS: Array<"Total" | Period> = ["Total", "24h", "7d", "30d"];
@@ -83,7 +82,7 @@ export function UsageHero({ payload, billing, usdToIdr }: UsageHeroProps) {
 
   return (
     <article className="usage-hero animate-rise-in relative flex flex-col items-center overflow-hidden rounded-lg bg-parchment px-6 py-9 text-center">
-      {/* Concentric ripple rings — preserved math */}
+      {/* Concentric ripple rings */}
       <div
         className="pointer-events-none absolute inset-0 z-0"
         aria-hidden="true"

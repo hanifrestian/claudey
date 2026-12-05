@@ -1,9 +1,9 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 @import "./tokens.css";
 
-/* Tailwind v4 CSS-first theme mapping to the design tokens. Every apple/firecrawl
-   blue resolves to claudey heat #ff4d00; spacing stays standard Tailwind (Apple
-   8px rhythm), NOT the firecrawl pixel-px override (see docs/design-system.md §4). */
+/* Tailwind v4 CSS-first theme mapped onto the design tokens. Heat #ff4d00 is the
+   only accent; spacing stays standard Tailwind (see docs/design-system.md). */
 @theme {
   /* Brand + interactive accent */
   --color-heat: var(--heat);
@@ -35,8 +35,8 @@
   --color-hairline: var(--hairline);
   --color-divider-soft: var(--divider-soft);
 
-  /* shadcn-primitive aliases → claudey tokens (only used by the ported
-     chart.tsx / bar-list.tsx; heat stays the single product accent) */
+  /* shadcn primitive aliases mapped onto claudey tokens (used by chart.tsx and
+     bar-list.tsx; heat stays the single product accent) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -52,12 +52,12 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  /* Fonts (apple stacks) */
+  /* Fonts */
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --font-mono: var(--font-mono);
 
-  /* Radius (apple grammar) */
+  /* Radius */
   --radius-xs: 5px;
   --radius-sm: 8px;
   --radius-md: 11px;
@@ -84,7 +84,7 @@
 
   body {
     margin: 0;
-    font-size: 17px; /* apple body: never 16px */
+    font-size: 17px; /* body text is 17px, never 16px */
     line-height: 1.47;
     letter-spacing: -0.374px;
   }
@@ -95,7 +95,7 @@
   }
 }
 
-/* Shared motion keyframes (firecrawl, gated on reduced motion) */
+/* Shared motion keyframes (gated on reduced motion below) */
 @theme {
   --animate-fade-in: fade-in 0.3s var(--ease-default) backwards;
   --animate-fade-up: fade-up 0.3s var(--ease-default) backwards;
@@ -121,9 +121,8 @@
 }
 
 /* ==========================================================================
-   Preserved usage-hero ripple (docs/frontend-scaffold-plan.md §5b).
-   Circles get inline width/height/opacity/delay from UsageHero; this class
-   owns the shared chrome + the 3.2s breathe keyframe.
+   Usage hero ripple. Circles get inline width/height/opacity/delay from
+   UsageHero; this class owns the shared chrome and the 3.2s breathe keyframe.
    ========================================================================== */
 .usage-hero-ripple-circle {
   border: 1px solid rgba(255, 77, 0, 0.38);
@@ -144,6 +143,7 @@
   }
 }
 
+/* Covers every animation, including the tw-animate-css enter/exit utilities. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

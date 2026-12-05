@@ -15,8 +15,8 @@ interface ModelComboboxProps {
 
 /**
  * ModelCombobox — searchable input with a dropdown of discovered models.
- * Mirrors the vanilla admin's ModelCombobox class exactly: type-to-filter,
- * arrow-key navigation, Enter to select, Escape to close, custom slug entry.
+ * Type to filter, arrow keys to move, Enter to select, Escape to close; a
+ * slug that is not in the list can still be entered by hand.
  * Per design-system: heat accent on the active option, hairline list border.
  */
 export function ModelCombobox({

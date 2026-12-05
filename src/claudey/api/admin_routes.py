@@ -196,9 +196,12 @@ async def admin_logo_asset(filename: str, request: Request):
 
 
 @router.get("/admin/api/dashboard")
-async def get_admin_dashboard(request: Request):
+async def get_admin_dashboard(
+    request: Request, services: ApiServices = Depends(get_services)
+):
     require_loopback_admin(request)
-    return await asyncio.to_thread(dashboard_payload)
+    budget = services.requests.current_settings().monthly_budget_usd
+    return await asyncio.to_thread(dashboard_payload, budget)
 
 
 @router.get("/admin/api/usage")

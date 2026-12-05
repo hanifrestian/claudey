@@ -69,6 +69,16 @@ class TestSettings:
 
         assert Settings().open_admin_browser is False
 
+    def test_monthly_budget_defaults_to_zero_and_loads_from_env(self, monkeypatch):
+        from claudey.config.settings import Settings
+
+        monkeypatch.delenv("CLAUDEY_MONTHLY_BUDGET_USD", raising=False)
+        monkeypatch.setitem(Settings.model_config, "env_file", ())
+        assert Settings().monthly_budget_usd == 0.0
+
+        monkeypatch.setenv("CLAUDEY_MONTHLY_BUDGET_USD", "40")
+        assert Settings().monthly_budget_usd == 40.0
+
     def test_default_claude_workspace_uses_claudey_home(self, monkeypatch, tmp_path):
         """Unset CLAUDE_WORKSPACE stores agent data under the fixed path helper."""
         from claudey.config.settings import Settings

@@ -362,6 +362,10 @@ class Settings(BaseSettings):
         default=True,
         validation_alias="CLAUDEY_OPEN_BROWSER",
     )
+    # Monthly spend budget for the sidebar widget; 0 hides the widget.
+    monthly_budget_usd: float = Field(
+        default=0.0, ge=0.0, validation_alias="CLAUDEY_MONTHLY_BUDGET_USD"
+    )
     # Optional proxy bearer token protecting public API endpoints.
     # Set via env `ANTHROPIC_AUTH_TOKEN`. When empty, no auth is required.
     anthropic_auth_token: str = Field(

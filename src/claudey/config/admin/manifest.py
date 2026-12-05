@@ -322,6 +322,15 @@ _NON_PROVIDER_FIELDS: tuple[ConfigFieldSpec, ...] = (
         description="Open the Admin UI after the next claudey-server launch becomes healthy.",
     ),
     ConfigFieldSpec(
+        "CLAUDEY_MONTHLY_BUDGET_USD",
+        "Monthly Budget (USD)",
+        "runtime",
+        "number",
+        settings_attr="monthly_budget_usd",
+        default="0",
+        description="Shows spend against this budget in the sidebar. 0 hides it.",
+    ),
+    ConfigFieldSpec(
         "MESSAGING_PLATFORM",
         "Messaging Platform",
         "messaging",

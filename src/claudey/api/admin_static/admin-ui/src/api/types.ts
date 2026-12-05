@@ -49,8 +49,6 @@ export interface UsageResponse {
 }
 
 export interface DashboardPayload {
-  commits: Array<Record<string, unknown>>;
-  stats: { agents: number; skills: number };
   usd_to_idr: number;
   monthly_spend_usd: number;
   monthly_limit_usd: number;

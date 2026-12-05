@@ -1319,27 +1319,20 @@ def test_admin_dashboard_endpoint_loopback_and_shape(monkeypatch, tmp_path):
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
     payload = response.json()
-    assert set(payload) == {
-        "commits",
-        "stats",
-        "usd_to_idr",
-        "monthly_spend_usd",
-        "monthly_limit_usd",
-    }
+    assert set(payload) == {"usd_to_idr", "monthly_spend_usd", "monthly_limit_usd"}
     assert payload["usd_to_idr"] == 18000.0
     assert isinstance(payload["monthly_spend_usd"], (int, float))
-    assert payload["monthly_limit_usd"] == 100.0
-    assert payload["stats"] == {"agents": 0, "skills": 0}
-    # Commits come from the real repo; only the shape is asserted.
-    for commit in payload["commits"]:
-        assert set(commit) == {
-            "hash",
-            "short",
-            "subject",
-            "date_iso",
-            "tokens",
-            "cost_usd",
-        }
+
+
+def test_dashboard_payload_passes_budget_through(monkeypatch, tmp_path):
+    _set_home(monkeypatch, tmp_path)
+    with patch("claudey.api.admin_dashboard.usd_to_idr", return_value=18000.0):
+        unset = admin_dashboard.dashboard_payload(0.0, home=tmp_path)
+        set_ = admin_dashboard.dashboard_payload(25.0, home=tmp_path)
+
+    assert unset["monthly_limit_usd"] == 0.0
+    assert set_["monthly_limit_usd"] == 25.0
+    assert set_["monthly_spend_usd"] == 0
 
 
 def test_admin_dashboard_is_loopback_only(monkeypatch, tmp_path):
@@ -1348,104 +1341,6 @@ def test_admin_dashboard_is_loopback_only(monkeypatch, tmp_path):
     client = TestClient(app, client=("203.0.113.10", 50000))
 
     assert client.get("/admin/api/dashboard").status_code == 403
-
-
-def test_dashboard_payload_attributes_usage_to_commit_windows(monkeypatch, tmp_path):
-    _set_home(monkeypatch, tmp_path)
-    repo = tmp_path / "repo"
-    metrics = tmp_path / ".claude" / "metrics" / "costs.jsonl"
-    metrics.parent.mkdir(parents=True)
-    project_dir = str(repo).replace("/", "-")
-
-    def entry(timestamp: str, tokens: int, cost: float) -> str:
-        payload = {
-            "timestamp": timestamp,
-            "transcript_path": f"/x/.claude/projects/{project_dir}/session.jsonl",
-            "input_tokens": tokens,
-            "output_tokens": 0,
-            "estimated_cost_usd": cost,
-        }
-        return json.dumps(payload)
-
-    # Newest-first commit list; windows are (next-older commit, this commit].
-    commits = [
-        {
-            "hash": "c" * 40,
-            "short": "c" * 7,
-            "subject": "newest",
-            "date_iso": "2026-08-05T04:00:00+00:00",
-        },
-        {
-            "hash": "b" * 40,
-            "short": "b" * 7,
-            "subject": "middle",
-            "date_iso": "2026-08-05T02:30:00+00:00",
-        },
-        {
-            "hash": "a" * 40,
-            "short": "a" * 7,
-            "subject": "oldest",
-            "date_iso": "2026-08-05T00:30:00+00:00",
-        },
-    ]
-    lines = [
-        entry("2026-08-05T00:00:00+00:00", 100, 0.01),  # oldest window
-        entry("2026-08-05T01:00:00+00:00", 200, 0.02),  # oldest window
-        entry("2026-08-05T02:00:00+00:00", 300, 0.03),  # oldest window
-        entry("2026-08-05T03:00:00+00:00", 400, 0.04),  # newest window
-        entry("2026-08-05T04:00:00+00:00", 500, 0.05),  # newest window (inclusive)
-        entry("2026-08-05T02:30:00+00:00", 600, 0.06),  # middle window (inclusive)
-    ]
-    metrics.write_text("\n".join(lines) + "\n")
-
-    with (
-        patch("claudey.api.admin_dashboard.latest_commits", return_value=commits),
-        patch("claudey.api.admin_dashboard.usd_to_idr", return_value=18000.0),
-    ):
-        payload = admin_dashboard.dashboard_payload(home=tmp_path, repo_root=repo)
-
-    assert payload["usd_to_idr"] == 18000.0
-    assert payload["stats"] == {"agents": 0, "skills": 0}
-    newest, middle, oldest = payload["commits"]
-    assert (newest["tokens"], newest["cost_usd"]) == (900, 0.09)
-    assert (middle["tokens"], middle["cost_usd"]) == (1100, 0.11)
-    assert (oldest["tokens"], oldest["cost_usd"]) == (100, 0.01)
-
-
-def test_dashboard_payload_degrades_when_sources_missing(monkeypatch, tmp_path):
-    _set_home(monkeypatch, tmp_path)
-    with patch("claudey.api.admin_dashboard.usd_to_idr", return_value=18000.0):
-        payload = admin_dashboard.dashboard_payload(
-            home=tmp_path, repo_root=tmp_path / "missing"
-        )
-
-    assert payload["commits"] == []
-    assert payload["stats"] == {"agents": 0, "skills": 0}
-
-
-def test_dashboard_counts_agents_and_skills_deduplicated(monkeypatch, tmp_path):
-    _set_home(monkeypatch, tmp_path)
-    (tmp_path / ".claude" / "agents").mkdir(parents=True)
-    (tmp_path / ".claude" / "agents" / "planner.md").write_text("x", encoding="utf-8")
-    (tmp_path / ".claude" / "agents" / "reviewer.md").write_text("x", encoding="utf-8")
-    skills = tmp_path / ".claude" / "skills"
-    (skills / "alpha" / "SKILL.md").parent.mkdir(parents=True)
-    (skills / "alpha" / "SKILL.md").write_text("x", encoding="utf-8")
-    (skills / "beta" / "SKILL.md").parent.mkdir(parents=True)
-    (skills / "beta" / "SKILL.md").write_text("x", encoding="utf-8")
-    (skills / "alpha" / "SKILL.md").unlink()  # keep alpha via marketplace below
-    marketplaces = tmp_path / ".claude" / "plugins" / "marketplaces"
-    (marketplaces / "ecc" / "agents" / "planner.md").parent.mkdir(parents=True)
-    (marketplaces / "ecc" / "agents" / "planner.md").write_text("x", encoding="utf-8")
-    (marketplaces / "ecc" / "skills" / "alpha" / "SKILL.md").parent.mkdir(parents=True)
-    (marketplaces / "ecc" / "skills" / "alpha" / "SKILL.md").write_text(
-        "x", encoding="utf-8"
-    )
-
-    counts = admin_dashboard.agents_skills_counts(tmp_path)
-
-    # planner.md appears in both places but counts once.
-    assert counts == {"agents": 2, "skills": 2}
 
 
 def test_usd_to_idr_falls_back_when_fetch_fails(monkeypatch):

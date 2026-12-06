@@ -358,8 +358,8 @@ async def test_telegram_queued_send_retries_once_per_primitive(
 ):
     """A queued send hits exactly one retry stack (3 attempts, not ~9).
 
-    Regression for HIGH-2: the sprint-5 base wrapped queued sends in an extra
-    retry loop; the fix wires the outbox straight to the primitives so a
+    Regression: queued sends used to be wrapped in an extra retry loop;
+    the fix wires the outbox straight to the primitives so a
     transient network error retries only inside Telegram's own _with_retry.
     """
     messenger, bot = telegram_messenger_with_real_limiter

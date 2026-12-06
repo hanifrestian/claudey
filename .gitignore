@@ -29,7 +29,7 @@ node_modules/
 # Playwright MCP driver artifacts
 .playwright-mcp/
 
-# Screenshot scratch dir (harness eval captures, never tracked)
+# Screenshot scratch dir (local captures, never tracked)
 assets/screenshots/
 
 # admin-ui intermediate Vite output (admin_ui_dist is the committed serving dir)

@@ -77,7 +77,7 @@
 - **Timing:** default `cubic-bezier(0.25, 0.1, 0.25, 1)`; durations `n × 50ms` (`duration-4`=200ms quick, `duration-10`=500ms moderate).
 - **Keyframes (Firecrawl):** `fade-in`, `fade-up`, `accordion-down/up`, `button-press`, `screenshot-scroll`.
 - **Engine:** `motion` in React; all loops gated behind `prefers-reduced-motion`.
-- **Preserved choreography:** sidebar easeOutQuint tween + nav-pill breathing glide (specs in scaffold-plan §5).
+- **Preserved choreography:** sidebar easeOutQuint tween + nav-pill breathing glide.
 
 ## 8. Component architecture (Firecrawl)
 
